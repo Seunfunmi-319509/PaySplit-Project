@@ -1,16 +1,73 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { useMutation } from '@tanstack/react-query'
+
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import PasswordInput from '../../components/ui/PasswordInput'
 
+import useAuth from '../../hooks/useAuth'
+import getApiError from '../../utils/getApiError'
+import { login } from './authService'
+
 export default function LoginPage() {
+    const navigate = useNavigate()
+    const { establishSession } = useAuth()
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm({
+        defaultValues: {
+            email: '',
+            password: '',
+        },
+    })
+
+    const loginMutation = useMutation({
+        mutationFn: async credentials => {
+            const response = await login(credentials)
+
+            establishSession(response)
+
+            return response
+        },
+
+        onSuccess: () => {
+            navigate('/dashboard', { replace: true })
+        },
+
+        onError: (error, variables) => {
+            const response = error.response?.data
+
+            if (response?.code === 'ACCOUNT_SETUP_INCOMPLETE') {
+                navigate('/verify-email', {
+                    state: {
+                        email: variables.email,
+                        resendAvailableInSeconds:
+                            response.resendAvailableInSeconds ?? 60,
+                    },
+                })
+            }
+        },
+    })
+
+    function onSubmit(data) {
+        loginMutation.mutate({
+            email: data.email.trim(),
+            password: data.password,
+        })
+    }
+
     return (
         <section className="flex flex-col gap-8">
+
             <p className="text-sm text-right text-primary-dark">
-                Don’t have an account?{' '}
+                Don't have an account?{' '}
                 <Link
                     to="/signup"
-                    className="font-medium underline"
+                    className="font-medium text-primary underline"
                 >
                     Sign Up
                 </Link>
@@ -27,32 +84,53 @@ export default function LoginPage() {
             </header>
 
             <form
+                onSubmit={handleSubmit(onSubmit)}
                 className="flex flex-col gap-4"
-                onSubmit={event => event.preventDefault()}
+                noValidate
             >
                 <Input
                     label="Email"
                     type="email"
                     placeholder="Enter your email"
                     autoComplete="email"
-                    required
+                    {...register('email', {
+                        required: 'Email is required',
+                        pattern: {
+                            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                            message: 'Enter a valid email address',
+                        },
+                    })}
+                    error={errors.email?.message}
                 />
 
                 <PasswordInput
                     autoComplete="current-password"
-                    required
+                    {...register('password', {
+                        required: 'Password is required',
+                    })}
+                    error={errors.password?.message}
                 />
 
                 <Link
                     to="/forgot-password"
-                    className="text-sm text-primary-dark font-medium text-right underline"
+                    className="text-sm text-primary font-medium text-right underline"
                 >
                     Forgot Password?
                 </Link>
 
-                <Button type="submit">
+                {loginMutation.isError && (
+                    <p role="alert" className="text-sm text-red-600">
+                        {getApiError(loginMutation.error)}
+                    </p>
+                )}
+
+                <Button
+                    type="submit"
+                    isLoading={loginMutation.isPending}
+                >
                     Log In
                 </Button>
+
             </form>
         </section>
     )

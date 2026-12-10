@@ -2,62 +2,97 @@ import {
     Routes,
     Route,
     Navigate,
-    Link
+    Link,
 } from 'react-router-dom'
 
 import AuthLayout from '../layouts/AuthLayout'
+
 import LoginPage from '../features/auth/LoginPage'
 import SignupPage from '../features/auth/SignupPage'
+import VerifyEmailPage from '../features/auth/VerifyEmailPage'
+import CreatePasswordPage from '../features/auth/CreatePasswordPage'
+import DashboardPage from '../features/dashboard/DashboardPage'
+
+import ProtectedRoute from './ProtectedRoute'
 
 export default function AppRoutes() {
     return (
         <Routes>
+
             <Route
                 path="/"
-                element={<Navigate to="/login" replace />}
+                element={<Navigate to="/dashboard" replace />}
             />
 
             <Route element={<AuthLayout />}>
-                <Route path="/login" element={<LoginPage />} />
 
-                <Route path="/signup" element={<SignupPage />} />
+                <Route
+                    path="/login"
+                    element={<LoginPage />}
+                />
+
+                <Route
+                    path="/signup"
+                    element={<SignupPage />}
+                />
+
+                <Route
+                    path="/verify-email"
+                    element={<VerifyEmailPage />}
+                />
+
+                <Route
+                    path="/create-password"
+                    element={<CreatePasswordPage />}
+                />
 
                 <Route
                     path="/forgot-password"
                     element={
                         <section className="space-y-4">
                             <h1 className="text-xl font-semibold">
-                                Password Recovery
+                                Forgot Password
                             </h1>
-
-                            <p>Password recovery is coming next.</p>
 
                             <Link
                                 to="/login"
-                                className="text-primary-dark underline"
+                                className="text-primary underline"
                             >
                                 Back to Login
                             </Link>
                         </section>
                     }
                 />
+
+            </Route>
+
+            <Route element={<ProtectedRoute />}>
+
+                <Route
+                    path="/dashboard"
+                    element={<DashboardPage />}
+                />
+
             </Route>
 
             <Route
                 path="*"
                 element={
-                    <main className="min-h-screen flex flex-col items-center justify-center gap-4">
-                        <h1 className="text-3xl font-bold">404</h1>
-                        <p>Page not found</p>
+                    <main className="p-8 text-center space-y-4">
+                        <h1 className="text-2xl font-semibold">
+                            Page Not Found
+                        </h1>
+
                         <Link
-                            to="/login"
-                            className="text-primary-dark underline"
+                            to="/"
+                            className="text-primary underline"
                         >
-                            Return to Login
+                            Go Home
                         </Link>
                     </main>
                 }
             />
+
         </Routes>
     )
 }
