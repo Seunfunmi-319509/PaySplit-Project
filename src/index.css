@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+
+  --color-primary: #33a7f5;
+  --color-primary-dark: #0f324a;
+  --color-primary-light: #ebf6fe;
+  --color-page: #f7f7f7;
+  --color-field-border: #ededed;
+  --color-text-label: #344054;
+  --color-text-secondary: #475467;
+  --color-text-muted: #667085;
+
+  --radius-control: 12px;
+}
+
+@layer base {
+    body {
+        @apply bg-page font-sans text-black antialiased;
+        margin: 0;
+        min-width: 320px;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid #0f324a;
+        outline-offset: 3px;
+    }
+}
