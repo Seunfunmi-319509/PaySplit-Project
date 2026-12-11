@@ -20,6 +20,7 @@ import formatMoney from '../../utils/formatMoney'
 export default function DesktopSettings({ profileData, profile, kycStatus, onLogout }) {
     const [message, setMessage] = useState('')
     const [changingPassword, setChangingPassword] = useState(false)
+    const [supportNote, setSupportNote] = useState(false)
 
     const accountQuery = useQuery({ queryKey: ['salary-account'], queryFn: getSalaryAccount })
     const walletsQuery = useQuery({ queryKey: ['wallets'], queryFn: getWallets })
@@ -133,6 +134,29 @@ export default function DesktopSettings({ profileData, profile, kycStatus, onLog
                             </li>
                         ))}
                     </ul>
+                </section>
+
+                {/* Figma "Here to help" card. No support channel exists in the API yet. */}
+                <section className="ds-card" aria-labelledby="ds-help-title">
+                    <h2 id="ds-help-title">Here to help</h2>
+                    <div className="ds-inner space-y-3">
+                        <p className="text-sm text-[#555653]">Questions about your account? Our support team will be available here.</p>
+                        <button
+                            type="button"
+                            aria-disabled="true"
+                            aria-describedby="ds-help-note"
+                            onClick={() => setSupportNote(true)}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-[#0876b9]"
+                        >
+                            Contact support <span aria-hidden="true">→</span>
+                            <span className="settings-m-soon">Soon</span>
+                        </button>
+                        <p id="ds-help-note" role="status" className={supportNote ? 'rounded-xl bg-amber-50 p-3 text-sm text-amber-950' : 'sr-only'}>
+                            {supportNote
+                                ? 'In-app support isn’t available yet. The PaySplit API doesn’t provide a support channel in this version.'
+                                : 'Not available yet.'}
+                        </p>
+                    </div>
                 </section>
             </aside>
 

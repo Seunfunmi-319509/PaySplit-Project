@@ -13,6 +13,10 @@ import {
     ArrowLeft,
     Copy,
     Landmark,
+    ShieldPlus,
+    Smartphone,
+    ScanFace,
+    Trash2,
 } from 'lucide-react'
 
 import { getProfile } from './settingsService'
@@ -43,6 +47,13 @@ export default function SettingsPage() {
     // Mobile follows Figma App Design / Profile: a menu page, then one sub-screen at a time.
     const [mobileView, setMobileView] = useState(null)
     const [copied, setCopied] = useState('')
+    // Figma shows these, but the API has no endpoints for them yet. They stay
+    // visible (as designed) and explain themselves instead of failing silently.
+    const [unavailable, setUnavailable] = useState('')
+
+    function explainUnavailable(feature) {
+        setUnavailable(`${feature} isn’t available yet. The PaySplit API doesn’t support it in this version, so nothing has changed on your account.`)
+    }
     const [confirmLogout, setConfirmLogout] = useState(false)
     const [loggingOut, setLoggingOut] = useState(false)
 
@@ -71,6 +82,7 @@ export default function SettingsPage() {
     const mobileTitles = { profile: 'Profile Details', security: 'Password', notifications: 'Notification' }
 
     function openMobile(id) {
+        setUnavailable('')
         setActiveTab(id)
         setMobileView(id)
         window.scrollTo(0, 0)
@@ -102,7 +114,7 @@ export default function SettingsPage() {
             <div className="settings-m lg:hidden">
                 <div className="settings-m-bar">
                     {mobileView ? (
-                        <button type="button" className="settings-m-back" onClick={() => setMobileView(null)} aria-label="Back to profile menu">
+                        <button type="button" className="settings-m-back" onClick={() => { setMobileView(null); setUnavailable('') }} aria-label="Back to profile menu">
                             <ArrowLeft size={20} aria-hidden="true" />
                         </button>
                     ) : (
@@ -112,6 +124,13 @@ export default function SettingsPage() {
                     )}
                     <h1 className={mobileView ? '' : 'is-centered'}>{mobileView ? mobileTitles[mobileView] : 'Profile'}</h1>
                 </div>
+
+                {unavailable && (
+                    <p role="status" className="mb-3 flex items-start justify-between gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+                        <span>{unavailable}</span>
+                        <button type="button" className="shrink-0 font-medium underline" onClick={() => setUnavailable('')}>Dismiss</button>
+                    </p>
+                )}
 
                 {!mobileView && (
                     <div className="settings-m-menu">
@@ -145,6 +164,27 @@ export default function SettingsPage() {
                         <ul>
                             <li><button type="button" onClick={() => openMobile('security')}><LockKeyhole size={18} aria-hidden="true" />Change Password<ChevronRight size={18} aria-hidden="true" /></button></li>
                             <li>
+                                <button type="button" aria-disabled="true" aria-describedby="settings-soon-note" onClick={() => explainUnavailable('Two-factor authentication')}>
+                                    <ShieldPlus size={18} aria-hidden="true" />2 Factor Authentication
+                                    <span className="settings-m-soon">Soon</span>
+                                    <ChevronRight size={18} aria-hidden="true" />
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" aria-disabled="true" aria-describedby="settings-soon-note" onClick={() => explainUnavailable('Device management')}>
+                                    <Smartphone size={18} aria-hidden="true" />Device Management
+                                    <span className="settings-m-soon">Soon</span>
+                                    <ChevronRight size={18} aria-hidden="true" />
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" role="switch" aria-checked="false" aria-disabled="true" aria-describedby="settings-soon-note" onClick={() => explainUnavailable('Biometric sign-in')}>
+                                    <ScanFace size={18} aria-hidden="true" />Biometrics
+                                    <span className="settings-m-soon">Soon</span>
+                                    <span className="ps-switch is-static" aria-hidden="true"><span /></span>
+                                </button>
+                            </li>
+                            <li>
                                 <Link to="/kyc">
                                     <ShieldCheck size={18} aria-hidden="true" />Identity Verification
                                     {kycStatus && <span className="settings-m-tag">{String(kycStatus).replaceAll('_', ' ')}</span>}
@@ -156,7 +196,16 @@ export default function SettingsPage() {
                         <h2>Actions</h2>
                         <ul>
                             <li><button type="button" className="settings-m-danger" onClick={() => setConfirmLogout(true)}><LogOut size={18} aria-hidden="true" />Logout</button></li>
+                            <li>
+                                <button type="button" className="settings-m-danger" aria-disabled="true" aria-describedby="settings-soon-note" onClick={() => explainUnavailable('Account deletion')}>
+                                    <Trash2 size={18} aria-hidden="true" />Delete Account
+                                    <span className="settings-m-soon">Soon</span>
+                                </button>
+                            </li>
                         </ul>
+                        <p id="settings-soon-note" className="text-xs text-text-secondary">
+                            Items marked “Soon” are part of the design but not yet supported by the PaySplit API.
+                        </p>
                     </div>
                 )}
             </div>
