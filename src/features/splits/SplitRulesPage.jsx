@@ -14,6 +14,9 @@ import {
     Search,
     Play,
     GitBranch,
+    Plus,
+    ChevronRight,
+    ChevronDown,
 } from 'lucide-react'
 
 import {
@@ -79,6 +82,7 @@ export default function SplitRulesPage() {
     const [modal, setModal] = useState(null)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
+    const [expandedRule, setExpandedRule] = useState(null)
     const [searchParams, setSearchParams] = useSearchParams()
     const { hash } = useLocation()
 
@@ -349,7 +353,7 @@ export default function SplitRulesPage() {
                         dependenciesError
                     }
                     onClick={() => openModal({ type: 'create' })}
-                    className="flex h-[60px] items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-dark disabled:opacity-50"
+                    className="hidden lg:flex h-[60px] items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-dark disabled:opacity-50"
                 >
 
                     <img src={addIcon} alt="" />
@@ -370,7 +374,7 @@ export default function SplitRulesPage() {
                 </p>
             )}
 
-            <div className="space-y-4 rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5">
+            <div className="split-shell space-y-4 lg:rounded-[32px] lg:border lg:border-navigation-border lg:bg-white lg:p-4 lg:mx-5">
 
                 {dashboardQuery.isPending ? (
 
@@ -432,7 +436,101 @@ export default function SplitRulesPage() {
 
                 )}
 
-                <section className="space-y-[10px] rounded-[24px] border border-navigation-border bg-[#f9f9f9] p-2">
+                {/* Mobile rules list, Figma App Design / Split Rules (6334:11769) */}
+                <section className="split-rules-m lg:hidden" aria-labelledby="split-rules-m-title">
+                    <h2 id="split-rules-m-title">Salary Rules</h2>
+                    <div className="split-rules-m-bar">
+                        <div className="m-history-tabs" role="group" aria-label="Rule status">
+                            {['all', 'active', 'paused'].map(status => (
+                                <button
+                                    key={status}
+                                    type="button"
+                                    aria-pressed={filter === status}
+                                    onClick={() => setFilter(status)}
+                                    className="capitalize"
+                                >
+                                    {status}
+                                </button>
+                            ))}
+                        </div>
+                        <button
+                            type="button"
+                            className="m-history-export"
+                            disabled={dependenciesLoading || dependenciesError}
+                            onClick={() => openModal({ type: 'create' })}
+                        >
+                            <Plus size={16} aria-hidden="true" />
+                            Add New Rule
+                        </button>
+                    </div>
+
+                    {rulesQuery.isPending ? (
+                        <p role="status" className="m-history-empty">Loading split rules…</p>
+                    ) : rulesQuery.isError ? (
+                        <div className="m-history-empty">
+                            <p className="text-red-700">{getApiError(rulesQuery.error)}</p>
+                            <button type="button" className="mt-3 underline" onClick={() => rulesQuery.refetch()}>Retry</button>
+                        </div>
+                    ) : visibleRules.length === 0 ? (
+                        <div className="m-history-empty">
+                            <p className="font-medium text-charcoal">
+                                {rules.length === 0 ? 'No split rules yet' : 'No rules match this filter'}
+                            </p>
+                            <p className="mt-2">
+                                {rules.length === 0
+                                    ? 'Create a rule to automate your salary allocation.'
+                                    : 'Try another status.'}
+                            </p>
+                        </div>
+                    ) : (
+                        <ul className="split-rules-m-list">
+                            {visibleRules.map(rule => {
+                                const open = expandedRule === rule.id
+                                return (
+                                    <li key={rule.id}>
+                                        <button
+                                            type="button"
+                                            className="split-rules-m-row"
+                                            aria-expanded={open}
+                                            aria-controls={`rule-actions-${rule.id}`}
+                                            onClick={() => setExpandedRule(open ? null : rule.id)}
+                                        >
+                                            <span className="min-w-0 flex-1">
+                                                <span className="split-rules-m-name">{rule.name}</span>
+                                                <span className="split-rules-m-sub">
+                                                    {getRuleDestinationName(rule)} · Priority {rule.priority} · <span className="capitalize">{rule.status}</span>
+                                                </span>
+                                            </span>
+                                            <span className="split-rules-m-badge">
+                                                {rule.method === 'fixed'
+                                                    ? `Fixed ${formatMoney(rule.value)}`
+                                                    : `${rule.value}%`}
+                                            </span>
+                                            {open
+                                                ? <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[#6b6b6b]" />
+                                                : <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#6b6b6b]" />}
+                                        </button>
+                                        {open && (
+                                            <div id={`rule-actions-${rule.id}`} className="split-rules-m-actions">
+                                                <button type="button" disabled={dependenciesError || dependenciesLoading} onClick={() => openModal({ type: 'edit', rule })}>
+                                                    Edit
+                                                </button>
+                                                <button type="button" disabled={mutation.isPending} onClick={() => handleStatus(rule)}>
+                                                    {rule.status === 'active' ? 'Pause' : 'Activate'}
+                                                </button>
+                                                <button type="button" className="text-red-700" disabled={mutation.isPending} onClick={() => openModal({ type: 'delete', rule })}>
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        )}
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    )}
+                </section>
+
+                <section className="hidden lg:block space-y-[10px] rounded-[24px] border border-navigation-border bg-[#f9f9f9] p-2">
 
                     <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
 
