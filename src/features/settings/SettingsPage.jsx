@@ -21,6 +21,7 @@ import { getDashboardSummary } from '../dashboard/dashboardService'
 import ProfileSettings from './ProfileSettings'
 import SecuritySettings from './SecuritySettings'
 import NotificationPreferences from './NotificationPreferences'
+import DesktopSettings from './DesktopSettings'
 
 import Button from '../../components/ui/Button'
 import Modal from '../../components/ui/Modal'
@@ -163,7 +164,7 @@ export default function SettingsPage() {
             <header className="hidden lg:block py-5 lg:px-9">
 
                 <h1 className="font-display text-2xl">
-                    Settings
+                    Profile &amp; Setting
                 </h1>
 
                 <div className="mt-2 flex gap-2 text-sm">
@@ -178,14 +179,32 @@ export default function SettingsPage() {
                     <span className="text-[#bec2cc]">/</span>
 
                     <span className="text-[#727a90]">
-                        Settings
+                        Profile &amp; Setting
                     </span>
 
                 </div>
 
             </header>
 
-            <div className={`${mobileView ? 'grid' : 'hidden lg:grid'} settings-panel gap-6 lg:rounded-[32px] lg:border lg:border-navigation-border lg:bg-white p-0 lg:mx-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:p-6`}>
+            <div className="hidden lg:block lg:mx-5">
+                {profileQuery.isPending || dashboardQuery.isPending ? (
+                    <p role="status" className="p-6">Loading profile...</p>
+                ) : profileQuery.isError || dashboardQuery.isError ? (
+                    <div className="space-y-4 p-6">
+                        <p role="alert" className="text-red-700">{getApiError(profileQuery.error ?? dashboardQuery.error)}</p>
+                        <Button onClick={() => { profileQuery.refetch(); dashboardQuery.refetch() }}>Retry</Button>
+                    </div>
+                ) : (
+                    <DesktopSettings
+                        profileData={profileQuery.data}
+                        profile={profile}
+                        kycStatus={kycStatus}
+                        onLogout={() => setConfirmLogout(true)}
+                    />
+                )}
+            </div>
+
+            <div className={`${mobileView ? 'grid' : 'hidden'} lg:hidden settings-panel gap-6 lg:rounded-[32px] lg:border lg:border-navigation-border lg:bg-white p-0 lg:mx-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:p-6`}>
 
                 <aside className="hidden lg:block space-y-2 rounded-[24px] bg-[#f9f9f9] p-3">
 

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 
 import { getDashboardSummary, getSetupProgress } from './dashboardService'
 import SetupChecklist from './SetupChecklist'
+import SetupWizard from './SetupWizard'
 import Button from '../../components/ui/Button'
 
 export default function SetupPage() {
@@ -48,6 +49,17 @@ export default function SetupPage() {
         setupChecklist: checklist?.salaryDateSet != null
             ? { ...base?.setupChecklist, ...checklist }
             : base?.setupChecklist,
+    }
+
+    if (onboarding?.progress?.kycCompleted) {
+        return (
+            <div className="setup-page">
+                <SetupWizard
+                    checklist={onboarding.setupChecklist}
+                    onRefresh={() => setup.refetch()}
+                />
+            </div>
+        )
     }
 
     return (
