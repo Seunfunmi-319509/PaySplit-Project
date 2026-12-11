@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 
 export default function Modal({
@@ -8,10 +8,12 @@ export default function Modal({
     onClose,
     busy = false,
 }) {
+    const titleId = useId()
     const dialogRef = useRef(null)
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const dialog = dialogRef.current
+        const trigger = document.activeElement
 
         if (!dialog.open) {
             dialog.showModal()
@@ -21,13 +23,16 @@ export default function Modal({
             if (dialog.open) {
                 dialog.close()
             }
+            if (trigger instanceof HTMLElement && trigger.isConnected) {
+                trigger.focus({ preventScroll: true })
+            }
         }
     }, [])
 
     return (
         <dialog
             ref={dialogRef}
-            aria-labelledby="modal-title"
+            aria-labelledby={titleId}
             onCancel={event => {
                 event.preventDefault()
 
@@ -42,7 +47,7 @@ export default function Modal({
                 <div>
 
                     <h2
-                        id="modal-title"
+                        id={titleId}
                         className="text-xl font-semibold"
                     >
                         {title}
