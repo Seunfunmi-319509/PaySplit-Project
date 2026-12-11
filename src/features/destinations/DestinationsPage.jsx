@@ -139,13 +139,13 @@ export default function DestinationsPage() {
                 </div>
             )}
 
-            <div className="rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5 space-y-4">
+            <div className="dest-card rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5 space-y-4">
 
-                <header className="flex flex-wrap items-center justify-between gap-3 lg:px-4">
+                <header className="dest-head flex flex-wrap items-center justify-between gap-3 lg:px-4">
 
                     <nav
                         aria-label="Destination type"
-                        className="flex items-center rounded-[14px] bg-[#f9f9f9] p-[3px]"
+                        className="dest-toggle flex items-center rounded-[14px] bg-[#f9f9f9] p-[3px]"
                     >
 
                         {[
@@ -174,7 +174,7 @@ export default function DestinationsPage() {
                     <button
                         type="button"
                         onClick={openCreate}
-                        className="flex h-[37px] items-center gap-2 rounded-xl bg-primary px-[14px] text-sm text-primary-dark"
+                        className="dest-create flex h-[37px] items-center gap-2 rounded-xl bg-primary px-[14px] text-sm text-primary-dark"
                     >
                         <Plus size={16} />
                         {createLabel}

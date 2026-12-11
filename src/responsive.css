@@ -300,3 +300,23 @@
     .m-history-pager button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: white; }
     .m-history-pager button:disabled { opacity: .35; }
 }
+
+/* Mobile Destination — Figma App Design / Wallet (6330:11220) */
+@media (max-width: 1023px) {
+    .app-shell[data-tab-root] #content > section > header { padding: 0; }
+    .dest-card { display: flex; flex-direction: column; gap: 20px; padding: 0; border: 0; background: transparent; }
+    .dest-card > * { order: 5; margin: 0 !important; }
+    .dest-head { display: contents; }
+    .dest-toggle {
+        order: 1; align-self: center; display: flex; gap: 0;
+        padding: 4px; border-radius: 16px; background: white;
+    }
+    .dest-toggle a { min-width: 92px; padding: 9px 22px; border: 0 !important; border-radius: 12px; background: transparent !important; text-align: center; font-size: 14px; color: #171918; }
+    .dest-toggle a[aria-current="page"] { background: #33a7f5 !important; color: #0f324a; font-weight: 500; }
+    .dest-card > div:not(.dest-head) { order: 2; }
+    .dest-card > .grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px !important; padding-inline: 16px; scrollbar-width: none; }
+    .dest-card > .grid > * { flex: 0 0 min(320px, 86vw); scroll-snap-align: center; }
+    .dest-create { order: 3; align-self: center; height: 44px; padding-inline: 20px; font-weight: 500; }
+    .dest-card:has(.border-dashed) .dest-create { display: none; }
+    .dest-card > .border-dashed { background: white; border-style: solid; border-color: #ededed; }
+}
