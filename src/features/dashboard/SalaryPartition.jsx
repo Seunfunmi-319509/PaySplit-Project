@@ -18,7 +18,7 @@ export default function SalaryPartition({
     const wallets = partition?.toWallets ?? 0
     const beneficiaries = partition?.toBeneficiaries ?? 0
     const remaining = partition?.remaining ?? 0
-    const remainingPercent = partition?.remainingPercent ?? 0
+    const remainingPercent = partition?.remainingPercent
 
     const total = wallets + beneficiaries + remaining
 
@@ -67,7 +67,7 @@ export default function SalaryPartition({
 
             </div>
 
-            <div className="flex flex-col flex-1 justify-between rounded-[20px] border border-navigation-border bg-white p-5">
+            <div className="flex flex-col flex-1 justify-between rounded-[20px] border border-navigation-border bg-white p-3 sm:p-5">
 
                 <div className="relative mx-auto my-auto h-[260px] w-full max-w-[240px]">
 
@@ -121,7 +121,7 @@ export default function SalaryPartition({
 
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
 
-                        <div className="size-[158px] rounded-full border border-dashed border-gray-300 flex flex-col items-center justify-center text-center">
+                        <div className="w-[min(66%,158px)] aspect-square rounded-full border border-dashed border-gray-300 flex flex-col items-center justify-center text-center">
 
                             <p className="text-xs">
                                 Salary Remaining
@@ -132,8 +132,8 @@ export default function SalaryPartition({
                             </p>
 
                             <p className="mt-2 text-xs text-green-700">
-                                {partition?.baselineSalary == null
-                                    ? '—% Left'
+                                {partition?.baselineSalary == null || remainingPercent == null
+                                    ? 'Percentage unavailable'
                                     : `${remainingPercent}% Left`}
                             </p>
 
@@ -143,7 +143,7 @@ export default function SalaryPartition({
 
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 mt-5">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 mt-5">
 
                     <Link
                         to="/wallets"
@@ -156,7 +156,7 @@ export default function SalaryPartition({
                                 {formatMoney(wallets, currency)}
                             </p>
 
-                            <p className="mt-1 text-xs text-dashboard-muted">
+                            <p className="mt-1 text-xs text-dashboard-muted wrap-anywhere">
                                 Wallets
                             </p>
 
@@ -180,7 +180,7 @@ export default function SalaryPartition({
                                 {formatMoney(beneficiaries, currency)}
                             </p>
 
-                            <p className="mt-1 text-xs text-dashboard-muted">
+                            <p className="mt-1 text-xs text-dashboard-muted wrap-anywhere">
                                 Beneficiaries
                             </p>
 

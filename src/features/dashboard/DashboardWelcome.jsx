@@ -91,7 +91,7 @@ export default function DashboardWelcome({
             </div>
 
             {/* Greeting and actions */}
-            <div className="absolute inset-x-9 bottom-5 flex items-end justify-between gap-5">
+            <div className="desktop-greeting absolute inset-x-9 bottom-5 flex items-end justify-between gap-5">
 
                 <div className="max-w-[35%]">
 

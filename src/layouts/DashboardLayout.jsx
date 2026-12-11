@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import DesktopNavigation from '../components/common/DesktopNavigation'
 import {
     NavLink,
     Link,
     Outlet,
     useNavigate,
+    useLocation,
 } from 'react-router-dom'
 
 import {
@@ -31,12 +32,17 @@ const navigation = [
     { label: 'Settings', path: '/settings', icon: Settings },
 ]
 
-const mobileNavigation = navigation.filter(
-    item => item.label !== 'Beneficiaries'
-)
+const mobileNavigation = [
+    { label: 'Home', path: '/dashboard', icon: House },
+    { label: 'History', path: '/transactions', icon: History },
+    { label: 'Destination', path: '/wallets', icon: Wallet },
+    { label: 'Split Rules', path: '/split-rules', icon: ChartPie },
+]
 
 export default function DashboardLayout() {
     const { user, endSession } = useAuth()
+    const menuButton = useRef(null)
+    const { pathname } = useLocation()
     const navigate = useNavigate()
 
     const [menuOpen, setMenuOpen] = useState(false)
@@ -59,7 +65,8 @@ export default function DashboardLayout() {
     }
 
     return (
-        <div className="min-h-dvh bg-page">
+        <div className="app-shell min-h-dvh bg-page">
+            <a href="#content" className="skip-link">Skip to content</a>
 
             {/* Desktop sidebar */}
             <DesktopNavigation/>
@@ -67,7 +74,18 @@ export default function DashboardLayout() {
             <div>
 
                 {/* Application header */}
-                <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-gray-200">
+                <header
+                    className="lg:hidden sticky top-0 z-30 bg-white border-b border-gray-200"
+                    onKeyDown={event => {
+                        if (menuOpen && event.key === 'Escape') {
+                            setMenuOpen(false)
+                            menuButton.current?.focus()
+                        }
+                    }}
+                    onBlur={event => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+                    }}
+                >
 
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
 
@@ -75,10 +93,11 @@ export default function DashboardLayout() {
 
                             <button
                                 type="button"
+                                ref={menuButton}
                                 onClick={() => setMenuOpen(!menuOpen)}
                                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                                 aria-expanded={menuOpen}
-                                aria-controls="mobile-menu"
+                                aria-controls={menuOpen ? 'mobile-menu' : undefined}
                                 className="lg:hidden p-2"
                             >
                                 {menuOpen
@@ -158,7 +177,7 @@ export default function DashboardLayout() {
                 </header>
 
                 {/* Page content */}
-                <main className="w-full mx-auto p-4 sm:p-6 lg:p-0 pb-28 lg:pb-0">
+                <main id="content" tabIndex={-1} className="w-full mx-auto px-4 pt-4 sm:px-6 lg:p-0">
                     <Outlet />
                 </main>
 
@@ -167,7 +186,7 @@ export default function DashboardLayout() {
             {/* Mobile bottom navigation */}
             <nav
                 aria-label="Bottom navigation"
-                className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 flex justify-around px-1 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]"
+                className="mobile-dock lg:hidden"
             >
                 {mobileNavigation.map(item => {
                     const Icon = item.icon
@@ -177,14 +196,11 @@ export default function DashboardLayout() {
                             key={item.path}
                             to={item.path}
                             className={({ isActive }) =>
-                                `flex flex-col items-center justify-center gap-1 flex-1 min-w-0 text-[10px] font-medium ${
-                                    isActive
-                                        ? 'text-primary-dark'
-                                        : 'text-text-muted'
-                                }`
+                                isActive || (item.path === '/wallets' && pathname === '/beneficiaries')
+                                    ? 'current' : ''
                             }
                         >
-                            <Icon size={22} />
+                            <Icon size={24} />
                             {item.label}
                         </NavLink>
                     )

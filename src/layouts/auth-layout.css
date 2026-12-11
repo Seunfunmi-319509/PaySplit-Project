@@ -11,7 +11,7 @@
     max-width: 540px;
     min-width: 0;
     min-height: 100dvh;
-    padding: 32px 16px;
+    padding: clamp(24px, calc(25dvh - 123px), 88px) 16px 32px;
     padding-bottom: max(32px, env(safe-area-inset-bottom));
 }
 
@@ -103,7 +103,7 @@
 
 .auth-switch-mobile a,
 .auth-switch-desktop a {
-    color: #0876b9;
+    color: #066aa8;
     font-weight: 600;
     text-decoration: underline;
 }
@@ -133,7 +133,7 @@
 }
 
 .auth-code-grid input:focus {
-    border-color: #33a7f5;
+    border-color: #0876b9;
 }
 
 @media (min-width: 600px) and (max-width: 1023px) {
@@ -177,4 +177,13 @@
     .auth-code-grid input {
         font-size: 20px;
     }
+}
+@media (max-width: 599px) {
+    .auth-mobile-content > section:has(.auth-switch-mobile) > form { margin-top: 8px; }
+    .auth-mobile-content > section:has(.auth-switch-mobile) > form:has(a[href="/forgot-password"]) {
+        gap: 14px;
+    }
+    .auth-mobile a[href="/forgot-password"] { margin-top: 6px; color: #066aa8; }
+    .auth-mobile form:has(a[href="/forgot-password"]) .auth-submit-area { margin-top: 26px; }
+    .auth-mobile .auth-name-fields { gap: 14px; }
 }

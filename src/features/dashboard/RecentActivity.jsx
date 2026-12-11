@@ -98,7 +98,7 @@ export default function RecentActivity() {
                     </form>
 
                     <div
-                        className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-navigation-border bg-[#f0f0f0] p-1"
+                        className="flex flex-wrap max-w-full gap-1 rounded-xl border border-navigation-border bg-[#f0f0f0] p-1"
                         aria-label="Transaction filters"
                     >
 
@@ -125,30 +125,29 @@ export default function RecentActivity() {
             </div>
 
             {/* Transactions table */}
-            <div className="mt-2 overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
-
-                <table className="w-full min-w-[580px] text-left text-sm [&_td]:px-3 [&_th]:px-3">
+            <div className="ledger-wrap mt-2 overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
+                <table role="table" className="ledger ledger-580 w-full min-w-[580px] text-left text-sm [&_td]:px-3 [&_th]:px-3">
 
                     <thead className="border-b border-navigation-border text-dashboard-muted text-xs">
 
-                        <tr>
-                            <th scope="col" className="py-4 font-normal">
+                        <tr role="row">
+                            <th role="columnheader" scope="col" className="py-4 font-normal">
                                 Destination / Rule
                             </th>
 
-                            <th scope="col" className="py-4 font-normal">
+                            <th role="columnheader" scope="col" className="py-4 font-normal">
                                 Category
                             </th>
 
-                            <th scope="col" className="py-4 font-normal">
+                            <th role="columnheader" scope="col" className="py-4 font-normal">
                                 Date
                             </th>
 
-                            <th scope="col" className="py-4 font-normal">
+                            <th role="columnheader" scope="col" className="py-4 font-normal">
                                 Status
                             </th>
 
-                            <th scope="col" className="py-4 font-normal text-right">
+                            <th role="columnheader" scope="col" className="py-4 font-normal text-right">
                                 Amount
                             </th>
                         </tr>
@@ -159,16 +158,16 @@ export default function RecentActivity() {
 
                         {query.isPending ? (
 
-                            <tr>
-                                <td colSpan={5} className="py-12 text-center text-dashboard-muted">
+                            <tr role="row">
+                                <td role="cell" colSpan={5} className="py-12 text-center text-dashboard-muted">
                                     Loading transactions...
                                 </td>
                             </tr>
 
                         ) : query.isError ? (
 
-                            <tr>
-                                <td colSpan={5} className="py-12 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={5} className="py-12 text-center">
 
                                     <p className="text-red-700">
                                         Unable to load transactions.
@@ -187,8 +186,8 @@ export default function RecentActivity() {
 
                         ) : transactions.length === 0 ? (
 
-                            <tr>
-                                <td colSpan={5} className="py-12 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={5} className="py-12 text-center">
 
                                     <p className="text-lg font-medium">
                                         {searchTerm
@@ -208,20 +207,20 @@ export default function RecentActivity() {
                         ) : (
 
                             transactions.map(transaction => (
-                                <tr
+                                <tr role="row"
                                     key={transaction.id}
                                     className="border-b last:border-b-0 border-navigation-border"
                                 >
 
-                                    <td className="py-4">
+                                    <td role="cell" data-label="Destination / Rule" className="py-4">
                                         {transaction.description ?? 'Transaction'}
                                     </td>
 
-                                    <td className="py-4 capitalize">
+                                    <td role="cell" data-label="Category" className="py-4 capitalize">
                                         {transaction.type ?? '—'}
                                     </td>
 
-                                    <td className="py-4 whitespace-nowrap">
+                                    <td role="cell" data-label="Date" className="py-4 whitespace-nowrap">
                                         {transaction.createdAt
                                             ? new Date(transaction.createdAt)
                                                 .toLocaleDateString('en-NG', {
@@ -230,7 +229,7 @@ export default function RecentActivity() {
                                             : '—'}
                                     </td>
 
-                                    <td className="py-4">
+                                    <td role="cell" data-label="Status" className="py-4">
 
                                         <span className={`inline-block px-2 py-1 rounded-full text-xs capitalize ${
                                             statusStyles[transaction.status]
@@ -241,7 +240,7 @@ export default function RecentActivity() {
 
                                     </td>
 
-                                    <td className="py-4 text-right whitespace-nowrap font-medium">
+                                    <td role="cell" data-label="Amount" className="py-4 text-right whitespace-nowrap font-medium">
                                         {formatMoney(transaction.signedAmount)}
                                     </td>
 

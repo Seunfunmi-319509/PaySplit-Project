@@ -102,13 +102,12 @@ export default function WalletActivity() {
 
             </header>
 
-            <div className="overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
-
-                <table className="w-full min-w-[760px] text-left text-sm">
+            <div className="ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
+                <table role="table" className="ledger ledger-760 w-full min-w-[760px] text-left text-sm">
 
                     <thead className="border-b border-gray-200 text-xs font-normal text-text-secondary">
 
-                        <tr>
+                        <tr role="row">
                             {[
                                 'Reference',
                                 'Destination',
@@ -118,7 +117,7 @@ export default function WalletActivity() {
                                 'Amount',
                             ].map(label => (
 
-                                <th
+                                <th role="columnheader"
                                     key={label}
                                     scope="col"
                                     className="px-4 py-4 font-normal"
@@ -135,16 +134,16 @@ export default function WalletActivity() {
 
                         {query.isPending ? (
 
-                            <tr>
-                                <td colSpan={6} className="p-12 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={6} className="p-12 text-center">
                                     Loading activity...
                                 </td>
                             </tr>
 
                         ) : query.isError ? (
 
-                            <tr>
-                                <td colSpan={6} className="p-12 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={6} className="p-12 text-center">
 
                                     <button
                                         type="button"
@@ -159,8 +158,8 @@ export default function WalletActivity() {
 
                         ) : rows.length === 0 ? (
 
-                            <tr>
-                                <td colSpan={6} className="p-12 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={6} className="p-12 text-center">
 
                                     <p className="font-medium">
                                         No wallet activity yet
@@ -175,37 +174,37 @@ export default function WalletActivity() {
 
                         ) : rows.map(row => (
 
-                            <tr key={row.id ?? row.reference}>
+                            <tr role="row" key={row.id ?? row.reference}>
 
-                                <td className="px-4 py-4">
+                                <td role="cell" data-label="Reference" className="px-4 py-4">
                                     {row.reference ?? '—'}
                                 </td>
 
-                                <td className="px-4 py-4">
+                                <td role="cell" data-label="Destination" className="px-4 py-4">
                                     {row.walletName ??
                                         row.destinationName ??
                                         row.description ??
                                         '—'}
                                 </td>
 
-                                <td className="px-4 py-4">
+                                <td role="cell" data-label="Category" className="px-4 py-4">
                                     {row.category?.name ??
                                         row.categoryName ??
                                         '—'}
                                 </td>
 
-                                <td className="px-4 py-4 whitespace-nowrap">
+                                <td role="cell" data-label="Date" className="px-4 py-4 whitespace-nowrap">
                                     {row.createdAt
                                         ? new Date(row.createdAt)
                                             .toLocaleDateString('en-GB')
                                         : '—'}
                                 </td>
 
-                                <td className="px-4 py-4 capitalize">
+                                <td role="cell" data-label="Status" className="px-4 py-4 capitalize">
                                     {row.status ?? '—'}
                                 </td>
 
-                                <td className="px-4 py-4 font-medium">
+                                <td role="cell" data-label="Amount" className="px-4 py-4 font-medium">
                                     {formatMoney(
                                         row.signedAmount ?? row.amount
                                     )}

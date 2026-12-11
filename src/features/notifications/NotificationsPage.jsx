@@ -104,7 +104,7 @@ export default function NotificationsPage() {
 
             <div className="rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5">
 
-                <div className="mx-auto max-w-4xl space-y-5">
+                <div className="mx-auto max-w-4xl space-y-5 wrap-anywhere">
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
 

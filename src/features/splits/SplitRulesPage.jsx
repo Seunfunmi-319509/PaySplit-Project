@@ -391,7 +391,7 @@ export default function SplitRulesPage() {
 
                             </label>
 
-                            <div className="flex rounded-xl border border-navigation-border bg-[#eeeeee] p-1">
+                            <div className="flex flex-wrap rounded-xl border border-navigation-border bg-[#eeeeee] p-1">
 
                                 {['all', 'active', 'paused'].map(status => (
 
@@ -417,13 +417,12 @@ export default function SplitRulesPage() {
 
                     </header>
 
-                    <div className="overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
-
-                        <table className="w-full min-w-[900px] text-left text-sm">
+                    <div className="ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
+                        <table role="table" className="ledger ledger-900 w-full min-w-[900px] text-left text-sm">
 
                             <thead className="border-b border-gray-200 text-xs text-text-secondary">
 
-                                <tr>
+                                <tr role="row">
 
                                     {[
                                         'Rule Name',
@@ -435,7 +434,7 @@ export default function SplitRulesPage() {
                                         'Action',
                                     ].map(label => (
 
-                                        <th
+                                        <th role="columnheader"
                                             key={label}
                                             scope="col"
                                             className="px-4 py-4 font-normal"
@@ -453,16 +452,16 @@ export default function SplitRulesPage() {
 
                                 {rulesQuery.isPending ? (
 
-                                    <tr>
-                                        <td colSpan={7} className="p-12 text-center">
+                                    <tr role="row">
+                                        <td role="cell" colSpan={7} className="p-12 text-center">
                                             Loading split rules...
                                         </td>
                                     </tr>
 
                                 ) : rulesQuery.isError ? (
 
-                                    <tr>
-                                        <td colSpan={7} className="p-12 text-center">
+                                    <tr role="row">
+                                        <td role="cell" colSpan={7} className="p-12 text-center">
 
                                             <button
                                                 onClick={() => rulesQuery.refetch()}
@@ -476,9 +475,9 @@ export default function SplitRulesPage() {
 
                                 ) : visibleRules.length === 0 ? (
 
-                                    <tr>
+                                    <tr role="row">
 
-                                        <td colSpan={7} className="p-12 text-center">
+                                        <td role="cell" colSpan={7} className="p-12 text-center">
 
                                             <div className="flex flex-col items-center gap-3">
 
@@ -515,9 +514,9 @@ export default function SplitRulesPage() {
 
                                 ) : visibleRules.map(rule => (
 
-                                    <tr key={rule.id}>
+                                    <tr role="row" key={rule.id}>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Rule Name" className="px-4 py-4">
 
                                             <p className="font-medium">
                                                 {rule.name}
@@ -533,11 +532,11 @@ export default function SplitRulesPage() {
 
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Destination" className="px-4 py-4">
                                             {getRuleDestinationName(rule)}
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Method" className="px-4 py-4">
 
                                             {rule.method === 'fixed'
                                                 ? formatMoney(rule.value)
@@ -545,11 +544,11 @@ export default function SplitRulesPage() {
 
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Priority" className="px-4 py-4">
                                             {rule.priority}
                                         </td>
 
-                                        <td className="px-4 py-4 whitespace-nowrap">
+                                        <td role="cell" data-label="Date Created" className="px-4 py-4 whitespace-nowrap">
 
                                             {rule.createdAt
                                                 ? new Date(rule.createdAt)
@@ -558,7 +557,7 @@ export default function SplitRulesPage() {
 
                                         </td>
 
-                                        <td className="px-4 py-4 font-medium">
+                                        <td role="cell" data-label="Allocated This Month" className="px-4 py-4 font-medium">
 
                                             {formatMoney(
                                                 rule.allocatedThisMonth ??
@@ -567,7 +566,7 @@ export default function SplitRulesPage() {
 
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Action" className="px-4 py-4">
 
                                             <div className="flex items-center gap-3">
 

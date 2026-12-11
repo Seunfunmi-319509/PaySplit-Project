@@ -192,3 +192,15 @@
     outline: 2px solid white;
     outline-offset: 4px;
 }
+@media (min-width: 1024px) {
+    .landing-copy h1 {
+        line-height: calc(61 / 70);
+        text-box-trim: trim-both;
+        text-box-edge: cap alphabetic;
+    }
+
+    .landing-store:first-child { width: 178px; }
+    .landing-store:last-child { width: 174px; }
+    .landing-store img { width: 28px; height: 28px; }
+    .landing-copy { min-width: 360px; }
+}

@@ -189,16 +189,16 @@ export default function DashboardPage() {
             <FinancialMetrics data={data} />
 
             {/* Mobile dashboard */}
-            <section className="lg:hidden space-y-5">
+            <section className="mobile-overview lg:hidden space-y-4">
 
                 <div>
 
                     <h1 className="text-2xl font-semibold">
-                        Hello, {data.firstName}!
+                        Hello, {data.firstName || 'there'}!
                     </h1>
 
                     <p className="mt-1 text-sm text-dashboard-muted">
-                        Welcome to PaySplit
+                        {new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' })}
                     </p>
 
                 </div>
@@ -211,7 +211,7 @@ export default function DashboardPage() {
 
                     <div className="mt-3 flex items-center gap-3">
 
-                        <p className="text-[32px] font-semibold wrap-break-word">
+                        <p className="min-w-0 text-[clamp(24px,7vw,32px)] font-semibold wrap-anywhere">
                             {showBalance
                                 ? formatMoney(account?.balance, currency)
                                 : '••••••'}
@@ -219,6 +219,7 @@ export default function DashboardPage() {
 
                         <button
                             type="button"
+                            className="flex size-10 shrink-0 items-center justify-center rounded-full focus-visible:outline-white"
                             aria-label={
                                 showBalance
                                     ? 'Hide balance'
@@ -286,7 +287,21 @@ export default function DashboardPage() {
 
                 </div>
 
-                <div className="grid grid-cols-4 gap-2">
+                <Link to="/split-rules" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-4 text-sm">
+                    <span>Next Split Run</span>
+                    <span className="font-semibold">
+                        {data.nextSplitRun?.date
+                            ? new Date(data.nextSplitRun.date).toLocaleDateString('en-NG', {
+                                timeZone: 'Africa/Lagos', dateStyle: 'medium',
+                            })
+                            : 'Not scheduled'}
+                    </span>
+                    <span className="w-full text-xs text-text-secondary">
+                        Fund status: {data.nextSplitRun?.fundStatus?.replaceAll('_', ' ') ?? 'Unavailable'}
+                    </span>
+                </Link>
+
+                <div className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-2">
 
                     {quickActions.map(action => {
                         const Icon = action.icon
@@ -319,9 +334,9 @@ export default function DashboardPage() {
             </section>
 
             {/* Dashboard financial panels */}
-            <div className="mt-5 lg:mt-0 lg:mx-5 rounded-[32px] lg:border lg:border-navigation-border lg:bg-white lg:p-4 space-y-4">
+            <div className="dashboard-panels mt-5 lg:mt-0 lg:mx-5 rounded-[32px] lg:border lg:border-navigation-border lg:bg-white lg:p-4 space-y-4">
 
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.22fr)_minmax(0,1fr)] gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.22fr)_minmax(320px,1fr)] gap-4">
 
                     <CashFlowChart />
 
@@ -332,7 +347,7 @@ export default function DashboardPage() {
 
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.22fr)_minmax(0,1fr)] gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.22fr)_minmax(320px,1fr)] gap-4">
 
                     <RecentActivity />
 

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import useAuth from '../../hooks/useAuth'
 
-import LandingPage from './LandingPage'
-import SplashPage from './SplashPage'
+const LandingPage = lazy(() => import('./LandingPage'))
+const SplashPage = lazy(() => import('./SplashPage'))
 
 export default function EntryPage() {
     const {

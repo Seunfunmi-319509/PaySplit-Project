@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import {
     Routes,
     Route,
@@ -8,25 +9,26 @@ import AuthLayout from '../layouts/AuthLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
 import ProtectedRoute from './ProtectedRoute'
 
-import LoginPage from '../features/auth/LoginPage'
-import SignupPage from '../features/auth/SignupPage'
-import VerifyEmailPage from '../features/auth/VerifyEmailPage'
-import CreatePasswordPage from '../features/auth/CreatePasswordPage'
-import ForgotPasswordPage from '../features/auth/ForgotPasswordPage'
+const LoginPage = lazy(() => import('../features/auth/LoginPage'))
+const SignupPage = lazy(() => import('../features/auth/SignupPage'))
+const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage'))
+const CreatePasswordPage = lazy(() => import('../features/auth/CreatePasswordPage'))
+const ForgotPasswordPage = lazy(() => import('../features/auth/ForgotPasswordPage'))
 
-import DashboardPage from '../features/dashboard/DashboardPage'
-import SetupPage from '../features/dashboard/SetUpPage'
-import KycPage from '../features/kyc/KycPage'
-import SalaryPage from '../features/salary/SalaryPage'
-import DestinationsPage from '../features/destinations/DestinationsPage'
-import SplitRulesPage from '../features/splits/SplitRulesPage'
-import TransactionsPage from '../features/transactions/TransactionsPage'
-import SettingsPage from '../features/settings/SettingsPage'
-import NotificationsPage from '../features/notifications/NotificationsPage'
-import EntryPage from '../features/auth/EntryPage'
+const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage'))
+const SetupPage = lazy(() => import('../features/dashboard/SetUpPage'))
+const KycPage = lazy(() => import('../features/kyc/KycPage'))
+const SalaryPage = lazy(() => import('../features/salary/SalaryPage'))
+const DestinationsPage = lazy(() => import('../features/destinations/DestinationsPage'))
+const SplitRulesPage = lazy(() => import('../features/splits/SplitRulesPage'))
+const TransactionsPage = lazy(() => import('../features/transactions/TransactionsPage'))
+const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
+const NotificationsPage = lazy(() => import('../features/notifications/NotificationsPage'))
+const EntryPage = lazy(() => import('../features/auth/EntryPage'))
 
 export default function AppRoutes() {
     return (
+        <Suspense fallback={<main role="status" className="p-8 text-center">Loading page…</main>}>
         <Routes>
 
             <Route
@@ -148,5 +150,6 @@ export default function AppRoutes() {
             />
 
         </Routes>
+        </Suspense>
     )
 }
