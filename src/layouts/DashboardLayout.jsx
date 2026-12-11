@@ -75,7 +75,7 @@ export default function DashboardLayout() {
 
                 {/* Application header */}
                 <header
-                    className="lg:hidden sticky top-0 z-30 bg-white border-b border-gray-200"
+                    className={`lg:hidden sticky top-0 z-30 bg-white border-b border-gray-200 ${pathname === '/dashboard' ? 'hidden' : ''}`}
                     onKeyDown={event => {
                         if (menuOpen && event.key === 'Escape') {
                             setMenuOpen(false)

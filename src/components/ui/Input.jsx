@@ -32,7 +32,7 @@ export default function Input({
                     w-full min-h-[50px] px-[14px] py-[10px]
                     bg-white border rounded-control
                     text-base placeholder:text-text-muted
-                    ${error ? 'border-red-600' : 'border-gray-400'}
+                    ${error ? 'border-red-600' : 'border-field-border hover:border-[#d0d5dd]'} focus:border-primary
                     ${className}
                 `}
             />
