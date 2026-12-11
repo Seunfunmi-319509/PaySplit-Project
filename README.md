@@ -109,7 +109,7 @@ Mobile screens were re-checked against the latest App Design frames:
 
 Every figure on these screens comes from the API. Nothing is simulated.
 
-**Deliberate deviations from the frames:** text that would fall below WCAG AA contrast keeps a darker shade of the same hue. This affects white text on `#33A7F5` buttons (kept navy `#0F324A`) and `#33A7F5` link text on white (kept `#0876B9`). Inline links stay underlined so they don't rely on colour alone. The login screen's biometric button and "Switch Account" link are not shown because the API has no endpoints for them. The iOS status bar in the frames is supplied by the device.
+**Deliberate deviations from the frames:** text that would fall below WCAG AA contrast keeps a darker shade of the same hue. This affects white text on `#33A7F5` buttons (kept navy `#0F324A`) and `#33A7F5` link text on white (kept `#0876B9`). Inline links stay underlined so they don't rely on colour alone. The login screen's biometric button and "Switch Account" link are shown as "Soon" items (see below). The iOS status bar in the frames is supplied by the device.
 
 ## PRD compliance pass
 
@@ -161,14 +161,14 @@ Every frame in the App Design (mobile) and Web App design (desktop) pages was co
 
 | Figma item | Reason |
 | --- | --- |
-| Analytics page | Greyed out in the Figma file. The PRD doesn't require it, and the API has no inflow, success-rate or target-attainment data. |
-| "Link Account" setup step (card or bank linking) | Linking personal bank accounts is excluded from v1 (PRD 6.2). No API endpoint exists. |
-| Login biometric button, "Switch Account", "Remember for 30 days" | No API support. Sessions are tab-scoped by design. |
+| Analytics page | Greyed out in the Figma file and not required by the PRD. The API has no inflow, success-rate or target-attainment data, so the page could only be filled with invented figures. That would break this project's no-mock-financial-data rule. The salary cash-flow chart and salary partition from that frame are already on the dashboard with real data. |
 | Draft rule status | The API supports Active and Paused only. |
 
 **Shown as designed, marked "Soon":** the API has no endpoints for these, but they appear exactly where Figma places them so the designed experience is complete:
 - Mobile Profile: 2 Factor Authentication, Device Management, the Biometrics switch, and Delete Account.
 - Desktop Profile & Setting: the "Here to help" card with Contact support.
+- Sign-in: the biometric button and "Switch Account" link (mobile), and "Remember for 30 days" (desktop). The checkbox stays unticked. Sessions are tab-scoped because the API issues no long-lived refresh token.
+- Setup wizard: the "Link Account" step, between Income and Wallets. It explains that card and bank linking isn't available, because it is excluded from v1 (PRD 6.2) and has no endpoint. Salary arrives in the dedicated PaySplit account, so the step can be skipped with Next. It collects no card or account details.
 
 Each carries a visible "Soon" tag and a note that it isn't supported yet. They are announced as unavailable (`aria-disabled`) to assistive technology. Choosing one shows a message that the feature isn't available in this version and that nothing on the account has changed. No request is sent, and nothing pretends to succeed. Wiring each up later only needs the matching API endpoint.
 
