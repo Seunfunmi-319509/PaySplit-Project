@@ -163,10 +163,16 @@ Every frame in the App Design (mobile) and Web App design (desktop) pages was co
 | --- | --- |
 | Analytics page | Greyed out in the Figma file. The PRD doesn't require it, and the API has no inflow, success-rate or target-attainment data. |
 | "Link Account" setup step (card or bank linking) | Linking personal bank accounts is excluded from v1 (PRD 6.2). No API endpoint exists. |
-| 2-factor authentication, device management, biometrics, delete account | No API endpoints. Controls that do nothing would mislead users. |
 | Login biometric button, "Switch Account", "Remember for 30 days" | No API support. Sessions are tab-scoped by design. |
-| "Contact support" card | No support contact is defined in the PRD or API. |
 | Draft rule status | The API supports Active and Paused only. |
+
+**Shown as designed, marked "Soon":** the API has no endpoints for these, but they appear exactly where Figma places them so the designed experience is complete:
+- Mobile Profile: 2 Factor Authentication, Device Management, the Biometrics switch, and Delete Account.
+- Desktop Profile & Setting: the "Here to help" card with Contact support.
+
+Each carries a visible "Soon" tag and a note that it isn't supported yet. They are announced as unavailable (`aria-disabled`) to assistive technology. Choosing one shows a message that the feature isn't available in this version and that nothing on the account has changed. No request is sent, and nothing pretends to succeed. Wiring each up later only needs the matching API endpoint.
+
+**Notification preferences follow Figma and are fully working:** mobile shows one switch per channel (Push, SMS, Email), and desktop shows channel tabs with a switch for each update type. Each switch saves immediately through `PUT /users/me/notification-preferences` and reverts if the API rejects the change. Email delivery is live; Push and SMS choices are stored for when those channels launch.
 
 **Kept from the PRD over Figma:**
 - Password and confirm password on sign-up.

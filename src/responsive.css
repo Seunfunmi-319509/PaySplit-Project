@@ -631,3 +631,25 @@
 .ds-outline { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 1px solid #33a7f5; border-radius: 12px; color: #065f97; font-size: 14px; font-weight: 500; }
 .ds-outline.is-danger { border-color: #e0a29b; color: #b42318; }
 .ds-section .ds-inner form > h3:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Switch (Figma toggle) and "Soon" marker for designed-but-unsupported items */
+.ps-switch { position: relative; flex: none; width: 44px; height: 24px; border-radius: 24px; background: #c4c4c4; transition: background .15s; }
+.ps-switch > span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: white; box-shadow: 0 1px 2px #0003; transition: transform .15s; }
+.ps-switch[aria-checked="true"] { background: #0876b9; }
+.ps-switch[aria-checked="true"] > span { transform: translateX(20px); }
+.ps-switch:disabled { opacity: .6; }
+.ps-switch.is-static { margin-left: 0 !important; background: #d7d7d7; }
+@media (prefers-reduced-motion: reduce) { .ps-switch, .ps-switch > span { transition: none; } }
+.ps-pref-list { overflow: hidden; border: 1px solid #ededed; border-radius: 12px; background: white; }
+.ps-pref-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 14px; font-size: 14px; color: #171918; }
+.ps-pref-list li + li { border-top: 1px solid #f0f0f0; }
+.ps-pref-channels { display: grid; gap: 12px; border: 0; background: transparent; }
+@media (min-width: 1024px) { .ps-pref-channels { display: none; } }
+.ps-pref-channels li { border: 0 !important; border-radius: 12px; background: white; }
+.ps-pref-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: #f2f2f2; }
+.ps-pref-tabs button { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: #555653; }
+.ps-pref-tabs [aria-selected="true"] { background: white; color: #065f97; font-weight: 500; box-shadow: 0 1px 2px #0001; }
+.settings-m-soon { margin-left: auto; padding: 1px 8px; border-radius: 20px; background: #f2f2f2; color: #555653; font: 500 11px/18px Inter, sans-serif; }
+.settings-m-menu li > button[aria-disabled="true"] { color: #555653; }
+.settings-m-menu .settings-m-soon + svg { margin-left: 0 !important; }
+.ds-inner .settings-m-soon { margin-left: 6px; }
