@@ -48,6 +48,7 @@ const mobileTabTitles = {
     '/wallets': 'Destination',
     '/beneficiaries': 'Destination',
     '/split-rules': 'Split Rules',
+    '/settings': null,
 }
 
 export default function DashboardLayout() {
