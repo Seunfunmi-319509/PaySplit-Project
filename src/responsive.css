@@ -147,7 +147,7 @@
     .history-search > label input { flex: 1; }
     .history-search > div { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
     .history-search button { min-height: 40px; }
-    .app-shell main dialog { max-height: 90dvh; }
+    .app-shell main dialog:not(.modal-page) { max-height: 90dvh; }
     .app-shell main dialog > header, .app-shell main dialog > div { padding: 16px; }
 }
 @media (max-width: 479px) {
@@ -355,4 +355,54 @@
     .split-rules-m-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 10px 12px; }
     .split-rules-m-actions button { min-height: 40px; border-radius: 10px; background: #f7f7f7; font: 500 13px/1 Inter, sans-serif; color: #171918; }
     .split-rules-m-actions button:disabled { opacity: .5; }
+}
+
+/* Destination details — Figma App Design (Wallet - Details 6453:8588, Beneficiary - Details 6490:15005) */
+.dest-detail-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.dest-detail-card { display: grid; gap: 8px; align-content: start; padding: 14px 12px; border: 1px solid #e4e4e4; border-radius: 16px; background: white; min-width: 0; }
+.dest-detail-card.is-primary { border-color: #d6edfd; background: linear-gradient(#ebf6fe, #f7fbff); }
+.dest-detail-card p { font: 400 14px/normal Inter, sans-serif; color: #171918; }
+.dest-detail-card strong { font: 700 28px/normal Arimo, sans-serif; color: #171918; overflow-wrap: anywhere; }
+.dest-detail-card span { font: 500 12px/normal Inter, sans-serif; color: #555653; }
+.dest-detail-progress { height: 8px; border-radius: 8px; background: #ececec; overflow: hidden; }
+.dest-detail-progress i { display: block; height: 100%; background: #33a7f5; }
+.dest-detail-heading { margin-bottom: 8px; font: 500 14px/normal Inter, sans-serif; color: #171918; }
+.dest-detail-month { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; font: 500 14px/normal Inter, sans-serif; }
+.dest-detail-month::after { content: ""; flex: 1; height: 1px; background: #e4e4e4; }
+.dest-detail-rule { display: grid; gap: 8px; padding: 12px; border: 1px solid #e4e4e4; border-radius: 12px; background: white; }
+.dest-detail-rule-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 4px;
+    border: 1px solid #d6edfd; border-radius: 12px; background: #ebf6fe; font: 500 14px/normal Inter, sans-serif; color: #065f97;
+}
+.dest-detail-facts { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: #f7f7f7; font-size: 14px; }
+.dest-detail-facts div { display: flex; justify-content: space-between; gap: 12px; }
+.dest-detail-facts dt { color: #555653; }
+.dest-detail-facts dd { text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 1023px) {
+    .app-shell dialog.modal-page, dialog.modal-page {
+        inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0;
+        border: 0; border-radius: 0; background: #f7f7f7; box-shadow: none;
+    }
+    dialog.modal-page .modal-head { position: sticky; top: 0; z-index: 2; align-items: center; justify-content: flex-start; gap: 12px; padding: 20px 16px 12px; border: 0; background: #f7f7f7; }
+    dialog.modal-page .modal-head h2 { font: 600 20px/28px Inter, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    dialog.modal-page .modal-back { display: flex; }
+    dialog.modal-page .modal-close { display: none; }
+    dialog.modal-page .modal-body { padding: 4px 16px 32px; }
+    .dest-detail-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+    .dest-detail-cards > * { flex: 0 0 min(300px, 82vw); scroll-snap-align: start; }
+    .dest-detail-rule, .dest-detail .m-history-group { background: white; }
+}
+.dest-detail-card.is-wide { grid-column: 1 / -1; }
+.dest-detail-account { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 8px; padding-top: 12px; border-top: 1px solid #d6edfd; }
+.dest-detail-account dt { font: 400 12px/normal Inter, sans-serif; color: #555653; }
+.dest-detail-account dd { margin-top: 2px; font: 500 15px/normal Inter, sans-serif; color: #171918; overflow-wrap: anywhere; }
+.dest-detail-chip { padding: 4px 10px; border: 1px solid #e4e4e4; border-radius: 8px; background: white; font-size: 13px !important; }
+@media (max-width: 1023px) {
+    .dest-detail-cards > .is-wide { flex-basis: 100%; }
+    .ben-list-m { display: grid; gap: 12px; }
+    .ben-list-m button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 12px 10px; border-radius: 12px; background: white; text-align: left; }
+    .ben-list-m-name { display: block; font: 500 14px/normal Inter, sans-serif; color: #171918; }
+    .ben-list-m-sub { display: block; margin-top: 4px; font: 400 12px/normal Inter, sans-serif; color: #6b6b6b; }
+    .ben-list-m-status { padding: 2px 8px; border-radius: 20px; background: #f2f2f2; color: #555653; font: 500 12px/1.4 Inter, sans-serif; text-transform: capitalize; }
+    .ben-list-m-status.is-on { background: #eef5f0; color: #3f7a4b; }
 }

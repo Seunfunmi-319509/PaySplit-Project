@@ -1,6 +1,8 @@
 import { canUseFunds } from '../setup.js'
 import { getDashboardSummary } from '../dashboard/dashboardService'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { RotateCcw } from 'lucide-react'
 
 import {
     useQuery,
@@ -28,6 +30,27 @@ import Button from '../../components/ui/Button'
 import formatMoney from '../../utils/formatMoney'
 import moneyToMinorUnits from '../../utils/moneyToMinorUnits'
 import getApiError from '../../utils/getApiError'
+import TransactionDetails from '../transactions/TransactionDetails'
+import TransactionStatus from '../transactions/TransactionStatus'
+
+function formatDate(value) {
+    return value
+        ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Africa/Lagos' })
+        : '—'
+}
+
+function groupByMonth(items) {
+    const groups = []
+    for (const item of items) {
+        const key = item.createdAt
+            ? new Date(item.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' })
+            : 'Undated'
+        const last = groups[groups.length - 1]
+        if (last?.key === key) last.items.push(item)
+        else groups.push({ key, items: [item] })
+    }
+    return groups
+}
 
 export default function DestinationDetails({
     id,
@@ -52,6 +75,7 @@ export default function DestinationDetails({
     const [amount, setAmount] = useState('')
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
+    const [selectedTransaction, setSelectedTransaction] = useState(null)
 
     const query = useQuery({
         queryKey: [
@@ -92,6 +116,15 @@ export default function DestinationDetails({
     const transactions = Array.isArray(historyQuery.data)
         ? historyQuery.data
         : historyQuery.data?.data ?? []
+
+    const totalAllocated = item?.totalAllocated ?? item?.totalAllocatedAmount ?? null
+    const movedBack = item?.totalMovedBack ?? item?.totalMoved ?? null
+    const pending = item?.pendingAmount ?? item?.pendingBalance ?? 0
+    const linkedRule = item?.linkedRule ?? item?.splitRule ?? item?.rule ?? null
+    const targetPercent = item?.targetAmount > 0
+        ? Math.min(100, Math.round(((item.availableBalance ?? item.balance ?? 0) / item.targetAmount) * 100))
+        : 0
+    const ruleLink = `/split-rules?new=1&destinationType=${isWallet ? 'wallet' : 'beneficiary'}&destinationId=${id}`
 
     async function refresh() {
         await Promise.all([
@@ -198,10 +231,12 @@ export default function DestinationDetails({
         statusMutation.isPending
 
     return (
+        <>
         <Modal
-            title={isWallet ? 'Wallet Details' : 'Beneficiary Details'}
+            title={item?.name ?? item?.accountName ?? (isWallet ? 'Wallet Details' : 'Beneficiary Details')}
             onClose={onClose}
             busy={busy}
+            variant="page"
         >
 
             {query.isPending ? (
@@ -224,64 +259,128 @@ export default function DestinationDetails({
 
             ) : (
 
-                <div className="space-y-5">
+                <div className="dest-detail space-y-5">
 
-                    <div className="rounded-[20px] bg-primary-light p-5">
-
-                        <h3 className="font-medium">
-                            {isWallet
-                                ? item.name
-                                : item.accountName}
-                        </h3>
-
-                        <p className="mt-1 text-sm text-text-secondary">
-                            {item.category?.name ?? item.categoryName}
-                        </p>
-
+                    {/* Summary cards (PRD FR-10 / FR-13; Figma Wallet / Beneficiary - Details) */}
+                    <div className="dest-detail-cards" role="list" aria-label="Summary" tabIndex={0}>
                         {isWallet ? (
-
                             <>
-
-                                <p className="mt-5 text-xs">
-                                    Current Balance
-                                </p>
-
-                                <p className="mt-1 text-3xl font-semibold">
-                                    {formatMoney(item.balance)}
-                                </p>
-
-                                <p className="mt-3 text-sm">
-                                    Target: {
-                                        item.targetAmount
-                                            ? formatMoney(item.targetAmount)
-                                            : 'Not configured'
-                                    }
-                                </p>
-
+                                <div role="listitem" className="dest-detail-card is-primary">
+                                    <p>Available Balance</p>
+                                    <strong>{formatMoney(item.availableBalance ?? item.balance)}</strong>
+                                    <span>{item.category?.name ?? item.categoryName ?? 'Available in Wallet'}</span>
+                                </div>
+                                {item.targetAmount > 0 && (
+                                    <div role="listitem" className="dest-detail-card">
+                                        <p>Target</p>
+                                        <strong>{formatMoney(item.targetAmount)}</strong>
+                                        <div
+                                            className="dest-detail-progress"
+                                            role="progressbar"
+                                            aria-label="Target progress"
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            aria-valuenow={targetPercent}
+                                        >
+                                            <i style={{ width: `${targetPercent}%` }} />
+                                        </div>
+                                        <span>{targetPercent}% reached · targets don’t lock funds</span>
+                                    </div>
+                                )}
+                                {totalAllocated != null && (
+                                    <div role="listitem" className="dest-detail-card">
+                                        <p>Total Allocated</p>
+                                        <strong>{formatMoney(totalAllocated)}</strong>
+                                        <span>Received from salary splits</span>
+                                    </div>
+                                )}
+                                {movedBack != null && (
+                                    <div role="listitem" className="dest-detail-card">
+                                        <p>Moved to Salary Account</p>
+                                        <strong>{formatMoney(movedBack)}</strong>
+                                        <span>Total moved back</span>
+                                    </div>
+                                )}
+                                {pending > 0 && (
+                                    <div role="listitem" className="dest-detail-card">
+                                        <p>Pending</p>
+                                        <strong>{formatMoney(pending)}</strong>
+                                        <span>Not yet available</span>
+                                    </div>
+                                )}
                             </>
-
                         ) : (
-
-                            <div className="mt-4 space-y-2 text-sm">
-
-                                <p>{item.bankName}</p>
-
-                                <p>
-                                    {item.maskedAccountNumber ??
-                                        (item.accountNumber
-                                            ? `******${String(item.accountNumber).slice(-4)}`
-                                            : '—')}
-                                </p>
-
-                                <p className="capitalize">
-                                    Status: {item.status}
-                                </p>
-
+                            <div role="listitem" className="dest-detail-card is-primary is-wide">
+                                <p>Total Allocated</p>
+                                <strong>{totalAllocated != null ? formatMoney(totalAllocated) : '—'}</strong>
+                                <span>Cumulative Salary Split</span>
+                                <dl className="dest-detail-account">
+                                    <div>
+                                        <dt>Account No</dt>
+                                        <dd>
+                                            {item.maskedAccountNumber ??
+                                                (item.accountNumber ? `******${String(item.accountNumber).slice(-4)}` : '—')}
+                                        </dd>
+                                    </div>
+                                    {(item.category?.name ?? item.categoryName) && (
+                                        <div className="justify-self-end"><dt className="sr-only">Category</dt><dd className="dest-detail-chip">{item.category?.name ?? item.categoryName}</dd></div>
+                                    )}
+                                    <div>
+                                        <dt>Bank Name</dt>
+                                        <dd>{item.bankName ?? '—'}</dd>
+                                    </div>
+                                    {item.accountName && (
+                                        <div><dt>Account Name</dt><dd>{item.accountName}</dd></div>
+                                    )}
+                                </dl>
                             </div>
-
                         )}
-
                     </div>
+
+                    {!isWallet && (
+                        <dl className="dest-detail-facts">
+                            <div><dt>Status</dt><dd className="capitalize">{item.status ?? '—'}</dd></div>
+                            {item.narration && <div><dt>Narration</dt><dd>{item.narration}</dd></div>}
+                            {(item.createdAt || item.dateAdded) && (
+                                <div><dt>Date added</dt><dd>{formatDate(item.createdAt ?? item.dateAdded)}</dd></div>
+                            )}
+                        </dl>
+                    )}
+
+                    {/* Linked rule: create when none, reconfigure when one exists (FR-10, FR-13, FR-14) */}
+                    <section aria-labelledby="linked-rule-title">
+                        <h3 id="linked-rule-title" className="dest-detail-heading">Linked Rule</h3>
+                        <div className="dest-detail-rule">
+                            {linkedRule ? (
+                                <>
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                        <span className="text-xs text-[#555653]">Allocation Method/Value</span>
+                                        {(linkedRule.updatedAt || linkedRule.createdAt) && (
+                                            <span className="text-xs italic text-[#6b6b6b]">
+                                                Last Modified: {formatDate(linkedRule.updatedAt ?? linkedRule.createdAt)}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-xl font-semibold">
+                                        {linkedRule.method === 'fixed'
+                                            ? formatMoney(linkedRule.value)
+                                            : `${linkedRule.value}%`}
+                                    </p>
+                                    <p className="text-xs text-[#555653]">
+                                        {linkedRule.name ? `${linkedRule.name} · ` : ''}Priority {linkedRule.priority ?? '—'} · <span className="capitalize">{linkedRule.status ?? '—'}</span>
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="text-sm text-[#555653]">
+                                    No split rule yet. Add one so your salary can be allocated here automatically.
+                                </p>
+                            )}
+                            <Link to={ruleLink} className="dest-detail-rule-btn" onClick={onClose}>
+                                <RotateCcw size={16} aria-hidden="true" />
+                                {linkedRule ? 'Reconfigure Rule' : 'Create Split Rule'}
+                            </Link>
+                        </div>
+                    </section>
 
                     <div className="grid grid-cols-2 gap-3">
 
@@ -305,7 +404,7 @@ export default function DestinationDetails({
                                     setError('')
                                 }}
                             >
-                                Move to salary account
+                                Move to Salary Account
                             </Button>
 
                         ) : (
@@ -390,15 +489,20 @@ export default function DestinationDetails({
 
                     )}
 
-                    <section>
+                    <section aria-labelledby="recent-activity-title">
 
-                        <h3 className="font-medium mb-3">
-                            Recent Transactions
-                        </h3>
+                        <div className="flex items-center justify-between gap-3">
+                            <h3 id="recent-activity-title" className="dest-detail-heading">
+                                {isWallet ? 'Recent Activity' : 'Transfer History'}
+                            </h3>
+                            <Link to="/transactions" onClick={onClose} className="text-sm font-medium text-[#0876b9]">
+                                See all<span className="sr-only"> transactions</span>
+                            </Link>
+                        </div>
 
                         {historyQuery.isPending ? (
 
-                            <p className="text-sm">
+                            <p role="status" className="text-sm">
                                 Loading transactions...
                             </p>
 
@@ -415,45 +519,44 @@ export default function DestinationDetails({
                         ) : transactions.length === 0 ? (
 
                             <p className="rounded-xl bg-gray-50 p-5 text-center text-sm text-text-secondary">
-                                No transactions yet.
+                                {isWallet ? 'No wallet activity yet.' : 'No transfers yet.'}
                             </p>
 
                         ) : (
 
-                            <div className="divide-y divide-gray-200">
-
-                                {transactions.map(transaction => (
-
-                                    <div
-                                        key={transaction.id ?? transaction.reference}
-                                        className="flex justify-between gap-3 py-3 text-sm"
-                                    >
-
-                                        <div>
-
-                                            <p>
-                                                {transaction.description ??
-                                                    transaction.reference ??
-                                                    'Transaction'}
-                                            </p>
-
-                                            <p className="mt-1 text-xs capitalize text-text-muted">
-                                                {transaction.status}
-                                            </p>
-
-                                        </div>
-
-                                        <p className="font-medium">
-                                            {formatMoney(
-                                                transaction.amount ??
-                                                transaction.signedAmount
-                                            )}
-                                        </p>
-
-                                    </div>
-
+                            <div className="m-history-list !pt-2">
+                                {groupByMonth(transactions).map(group => (
+                                    <section key={group.key} className="m-history-group !px-0" aria-label={group.key}>
+                                        <h4 className="dest-detail-month">{group.key.split(' ')[0]}</h4>
+                                        <ul className="grid gap-3">
+                                            {group.items.map(transaction => {
+                                                const value = transaction.signedAmount ?? transaction.amount
+                                                const incoming = transaction.direction === 'in' || (transaction.direction == null && value > 0)
+                                                const label = transaction.description ?? transaction.destinationName ?? transaction.reference ?? 'Transaction'
+                                                return (
+                                                    <li key={transaction.id ?? transaction.reference}>
+                                                        <button
+                                                            type="button"
+                                                            className="flex w-full items-center gap-3 text-left"
+                                                            disabled={!transaction.id}
+                                                            onClick={() => setSelectedTransaction(transaction.id)}
+                                                        >
+                                                            <span className="min-w-0 flex-1">
+                                                                <span className="block truncate text-sm text-charcoal">{label}</span>
+                                                                <span className="block text-xs text-[#6b6b6b]">{formatDate(transaction.createdAt)}</span>
+                                                            </span>
+                                                            <span className="grid justify-items-end gap-1">
+                                                                <span className={`text-sm font-medium ${incoming ? 'text-[#0b7a16]' : 'text-[#b3402f]'}`}>{formatMoney(value)}</span>
+                                                                <TransactionStatus status={transaction.status} />
+                                                            </span>
+                                                            <span className="sr-only">View details and receipt</span>
+                                                        </button>
+                                                    </li>
+                                                )
+                                            })}
+                                        </ul>
+                                    </section>
                                 ))}
-
                             </div>
 
                         )}
@@ -543,5 +646,13 @@ export default function DestinationDetails({
             )}
 
         </Modal>
+
+        {selectedTransaction && (
+            <TransactionDetails
+                id={selectedTransaction}
+                onClose={() => setSelectedTransaction(null)}
+            />
+        )}
+        </>
     )
 }

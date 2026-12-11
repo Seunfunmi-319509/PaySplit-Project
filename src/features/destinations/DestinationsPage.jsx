@@ -291,7 +291,26 @@ export default function DestinationsPage() {
 
                 ) : (
 
-                    <div className="ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border">
+                    <>
+                    <ul className="ben-list-m lg:hidden" aria-label="Beneficiaries">
+                        {items.map(item => (
+                            <li key={item.id}>
+                                <button type="button" onClick={() => openDetails(item)}>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="ben-list-m-name">{item.accountName ?? item.name}</span>
+                                        <span className="ben-list-m-sub">
+                                            {[item.bankName, item.maskedAccountNumber ?? (item.accountNumber ? `******${String(item.accountNumber).slice(-4)}` : null)].filter(Boolean).join(' · ')}
+                                        </span>
+                                    </span>
+                                    <span className={`ben-list-m-status ${item.status === 'active' ? 'is-on' : ''}`}>{item.status ?? 'unknown'}</span>
+                                    <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#6b6b6b]" />
+                                    <span className="sr-only">View details</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className="hidden lg:block ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border">
                         <table role="table" className="ledger ledger-700 w-full min-w-[700px] text-left text-sm">
 
                             <thead className="bg-[#f9f9f9] text-text-secondary">
@@ -377,7 +396,7 @@ export default function DestinationsPage() {
                                                 onClick={() => openDetails(item)}
                                                 className="flex items-center gap-2 text-sm"
                                             >
-                                                View
+                                                View<span className="sr-only"> {item.accountName ?? item.name}</span>
                                                 <ChevronRight size={16} />
                                             </button>
 
@@ -392,6 +411,7 @@ export default function DestinationsPage() {
                         </table>
 
                     </div>
+                    </>
 
                 )}
 
