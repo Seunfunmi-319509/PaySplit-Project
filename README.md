@@ -2,7 +2,16 @@
 
 PaySplit is a salary allocation application that lets users configure fixed and percentage-based rules for wallets and beneficiaries. This repository contains the frontend; authentication, KYC, account provisioning and financial execution are handled by the supplied backend.
 
-[Live application](https://pay-split-project-rose.vercel.app/)
+## Deliverables
+
+| Deliverable | Where |
+| --- | --- |
+| Live application (Vercel, pointed at the provided API) | **https://pay-split-project-rose.vercel.app/** |
+| Source code | https://github.com/Seunfunmi-319509/PaySplit-Project |
+| Tool-choice writeup | [docs/PaySplit-Tool-Choice-Writeup.pdf](docs/PaySplit-Tool-Choice-Writeup.pdf), summarised under [Tool choices](#tool-choices) below |
+| Demo video (3–5 minutes) | *Link to be added* |
+
+The sections below cover setup, how to run the app, and an overview of the approach.
 
 ## Local setup
 
