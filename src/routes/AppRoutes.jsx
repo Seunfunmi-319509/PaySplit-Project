@@ -7,20 +7,23 @@ import {
 
 import AuthLayout from '../layouts/AuthLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
+import ProtectedRoute from './ProtectedRoute'
 
 import LoginPage from '../features/auth/LoginPage'
 import SignupPage from '../features/auth/SignupPage'
 import VerifyEmailPage from '../features/auth/VerifyEmailPage'
 import CreatePasswordPage from '../features/auth/CreatePasswordPage'
-import DashboardPage from '../features/dashboard/DashboardPage'
+import ForgotPasswordPage from '../features/auth/ForgotPasswordPage'
 
-import PlaceholderPage from '../components/common/PlaceholderPage'
-import ProtectedRoute from './ProtectedRoute'
+import DashboardPage from '../features/dashboard/DashboardPage'
 import SetupPage from '../features/dashboard/SetUpPage'
 import KycPage from '../features/kyc/KycPage'
 import SalaryPage from '../features/salary/SalaryPage'
 import DestinationsPage from '../features/destinations/DestinationsPage'
 import SplitRulesPage from '../features/splits/SplitRulesPage'
+import TransactionsPage from '../features/transactions/TransactionsPage'
+import SettingsPage from '../features/settings/SettingsPage'
+import NotificationsPage from '../features/notifications/NotificationsPage'
 
 export default function AppRoutes() {
     return (
@@ -31,11 +34,19 @@ export default function AppRoutes() {
                 element={<Navigate to="/dashboard" replace />}
             />
 
+            {/* Authentication Routes */}
+
             <Route element={<AuthLayout />}>
 
-                <Route path="/login" element={<LoginPage />} />
+                <Route
+                    path="/login"
+                    element={<LoginPage />}
+                />
 
-                <Route path="/signup" element={<SignupPage />} />
+                <Route
+                    path="/signup"
+                    element={<SignupPage />}
+                />
 
                 <Route
                     path="/verify-email"
@@ -49,23 +60,12 @@ export default function AppRoutes() {
 
                 <Route
                     path="/forgot-password"
-                    element={
-                        <section className="space-y-4">
-                            <h1 className="text-xl font-semibold">
-                                Forgot Password
-                            </h1>
-
-                            <Link
-                                to="/login"
-                                className="text-primary-dark underline"
-                            >
-                                Back to Login
-                            </Link>
-                        </section>
-                    }
+                    element={<ForgotPasswordPage />}
                 />
 
             </Route>
+
+            {/* Protected Application Routes */}
 
             <Route element={<ProtectedRoute />}>
 
@@ -75,15 +75,31 @@ export default function AppRoutes() {
                         path="/dashboard"
                         element={<DashboardPage />}
                     />
-                    <Route path="/setup" element={<SetupPage />} />
 
-                   <Route path="/kyc" element={<KycPage />} />
+                    <Route
+                        path="/setup"
+                        element={<SetupPage />}
+                    />
 
-                    <Route path="/salary" element={<SalaryPage />} />
+                    <Route
+                        path="/kyc"
+                        element={<KycPage />}
+                    />
 
-                    <Route path="/wallets" element={<DestinationsPage />} />
+                    <Route
+                        path="/salary"
+                        element={<SalaryPage />}
+                    />
 
-                    <Route path="/beneficiaries" element={<DestinationsPage />} />
+                    <Route
+                        path="/wallets"
+                        element={<DestinationsPage />}
+                    />
+
+                    <Route
+                        path="/beneficiaries"
+                        element={<DestinationsPage />}
+                    />
 
                     <Route
                         path="/split-rules"
@@ -92,27 +108,30 @@ export default function AppRoutes() {
 
                     <Route
                         path="/transactions"
-                        element={<PlaceholderPage title="Transaction History" />}
+                        element={<TransactionsPage />}
                     />
 
                     <Route
                         path="/settings"
-                        element={<PlaceholderPage title="Settings" />}
+                        element={<SettingsPage />}
                     />
 
                     <Route
                         path="/notifications"
-                        element={<PlaceholderPage title="Notifications" />}
+                        element={<NotificationsPage />}
                     />
 
                 </Route>
 
             </Route>
 
+            {/* 404 Page */}
+
             <Route
                 path="*"
                 element={
                     <main className="p-8 text-center space-y-4">
+
                         <h1 className="text-2xl font-semibold">
                             Page Not Found
                         </h1>
@@ -123,6 +142,7 @@ export default function AppRoutes() {
                         >
                             Go Home
                         </Link>
+
                     </main>
                 }
             />
