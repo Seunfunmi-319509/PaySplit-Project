@@ -73,3 +73,27 @@ Run `node --test` for input parsing and API error handling. These checks run off
 For browser checks, build and preview with the sandbox URL configured. Check 320, 390, 768 and 1440 CSS pixels. On smaller screens the logo appears for five seconds before login. On desktop the landing page opens first. Visit /dashboard signed out and confirm a redirect to /login. Verify keyboard focus, form labels and horizontal overflow on login, signup and password recovery.
 
 If a page fails after a submission, reload and check transaction history before resubmitting. A network timeout alone cannot establish whether a transfer completed.
+
+## Design and browser verification
+
+The [web frames](https://www.figma.com/design/tSE4Nnzqb3KKOvJYCQYNzg/PaySplit--Copy-?node-id=1-8) guide the desktop layouts. The [app frames](https://www.figma.com/design/tSE4Nnzqb3KKOvJYCQYNzg/PaySplit--Copy-?node-id=1-9) guide phone layouts. Browser controls replace OS status bars. Darker active text improves legibility on the light navigation background. On narrow panels, ledger cells show their column labels alongside the values. Desktop keeps the tabular layout.
+
+Check widths of 320, 390, 768, 1024, 1280 and 1440px. Use Tab, Shift+Tab, Enter and Escape. Verify that the mobile menu closes, the original trigger regains focus, the last control clears the navigation, and advanced history filters expand. Check account, notification and transaction states using authorised sandbox data only.
+
+## Verification API
+
+All paths are relative to VITE_API_BASE_URL. The KYC service reads GET /kyc/countries and GET /kyc/status. Profile details go to PUT /kyc/profile. Nigerian verification uses POST /kyc/identity/nigeria. Other supported regions use multipart POST /kyc/identity/international. The selfie goes to multipart POST /kyc/liveness. The page refreshes status and related account queries after successful submissions.
+
+Use only assessment-approved test identities and liveness procedures. Never record an identity number, login secret, account number or verification code in a demo. Identity approval and downstream payment execution require separate sandbox validation.
+
+## Four-minute demo outline
+
+| Time | Screen and narration |
+| --- | --- |
+| 0:00–0:30 | Show the public landing page and responsive sign-in. Pause recording when entering credentials. Explain that the app uses the hosted PaySplit API. |
+| 0:30–1:10 | Open the dashboard. Explain balance visibility, upcoming split information, the allocation chart and how an empty account is presented. |
+| 1:10–1:40 | Show the KYC steps and country selection. Explain how the API controls progress. Stop before identity capture unless approved test data is available. |
+| 1:40–2:20 | Open the wallet and beneficiary forms. Show the bank selector and explain how account verification gates submission. Close using Escape. |
+| 2:20–3:00 | Open split rules. Explain fixed amounts, percentages and allocation limits. If setup is incomplete, show the prerequisite message and describe the intended flow. |
+| 3:00–3:35 | Show transaction search, filters, the statement export control and notifications. Describe receipts only when an actual sandbox record is available. |
+| 3:35–4:00 | Resize to phone width, show bottom navigation and profile settings, then summarise the test results and any remaining sandbox limitations. |

@@ -250,13 +250,12 @@ export default function DestinationsPage() {
 
                 ) : (
 
-                    <div className="overflow-x-auto rounded-[20px] border border-navigation-border">
-
-                        <table className="w-full min-w-[700px] text-left text-sm">
+                    <div className="ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border">
+                        <table role="table" className="ledger ledger-700 w-full min-w-[700px] text-left text-sm">
 
                             <thead className="bg-[#f9f9f9] text-text-secondary">
 
-                                <tr>
+                                <tr role="row">
                                     {[
                                         'Beneficiary',
                                         'Bank',
@@ -266,7 +265,7 @@ export default function DestinationsPage() {
                                         'Action',
                                     ].map(label => (
 
-                                        <th
+                                        <th role="columnheader"
                                             key={label}
                                             scope="col"
                                             className="px-4 py-4 font-normal"
@@ -283,9 +282,9 @@ export default function DestinationsPage() {
 
                                 {items.map(item => (
 
-                                    <tr key={item.id}>
+                                    <tr role="row" key={item.id}>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Beneficiary" className="px-4 py-4">
 
                                             <div className="flex items-center gap-3">
 
@@ -301,24 +300,24 @@ export default function DestinationsPage() {
 
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Bank" className="px-4 py-4">
                                             {item.bankName ?? '—'}
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Account Number" className="px-4 py-4">
                                             {item.maskedAccountNumber ??
                                                 (item.accountNumber
                                                     ? `******${String(item.accountNumber).slice(-4)}`
                                                     : '—')}
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Category" className="px-4 py-4">
                                             {item.category?.name ??
                                                 item.categoryName ??
                                                 '—'}
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Status" className="px-4 py-4">
 
                                             <span className={`rounded-full px-3 py-1 text-xs capitalize ${
                                                 item.status === 'active'
@@ -330,7 +329,7 @@ export default function DestinationsPage() {
 
                                         </td>
 
-                                        <td className="px-4 py-4">
+                                        <td role="cell" data-label="Action" className="px-4 py-4">
 
                                             <button
                                                 type="button"

@@ -118,7 +118,7 @@ export default function KycLayout({
                     {/* Form panel */}
                     <div className="min-w-0 rounded-[24px] lg:border lg:border-navigation-border lg:bg-[#f9f9f9] p-2">
 
-                        <div className="flex items-center justify-between px-3 lg:px-5 pt-3 pb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-3 lg:px-5 pt-3 pb-4">
 
                             <button
                                 type="button"
@@ -166,7 +166,7 @@ export default function KycLayout({
 
                         </div>
 
-                        <div className="min-h-[500px] lg:min-h-[690px] flex flex-col rounded-[20px] border border-navigation-border bg-white p-5 lg:p-[clamp(30px,4.86vw,70px)]">
+                        <div className="min-h-[500px] lg:min-h-[690px] flex flex-col rounded-[20px] border border-navigation-border bg-white p-3 min-[380px]:p-5 lg:p-[clamp(30px,4.86vw,70px)]">
 
                             {children}
 

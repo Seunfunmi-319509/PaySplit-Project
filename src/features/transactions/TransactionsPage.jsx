@@ -29,7 +29,7 @@ import downloadFile from '../../utils/downloadFile'
 import getApiError from '../../utils/getApiError'
 
 const selectClass =
-    'min-h-10 rounded-xl border border-navigation-border bg-white px-3 text-sm'
+    'block w-full min-w-0 min-h-10 rounded-xl border border-navigation-border bg-white px-3 text-sm'
 
 export default function TransactionsPage() {
     const [searchParams] = useSearchParams()
@@ -40,9 +40,11 @@ export default function TransactionsPage() {
     const [direction, setDirection] = useState('all')
     const [from, setFrom] = useState('')
     const [to, setTo] = useState('')
+    const [expanded, setExpanded] = useState(false)
     const [page, setPage] = useState(1)
     const [selectedId, setSelectedId] = useState(null)
 
+    const advanced = status !== 'all' || direction !== 'all' || from || to
     const invalidDates = Boolean(
         from && to && from > to
     )
@@ -157,7 +159,7 @@ export default function TransactionsPage() {
                             Transaction & Splits History
                         </h2>
 
-                        <div className="flex flex-wrap gap-3">
+                        <div className="history-search flex flex-wrap gap-3">
 
                             <label className="flex h-10 items-center gap-3 rounded-xl border border-navigation-border px-[14px]">
 
@@ -208,7 +210,18 @@ export default function TransactionsPage() {
 
                     </header>
 
-                    <div className="flex flex-wrap items-end gap-3 px-4">
+                    <button
+                        className="min-h-11 px-3 text-sm font-medium text-primary-dark md:hidden"
+                        aria-controls="history-filters"
+                        aria-expanded={expanded}
+                        onClick={() => setExpanded(!expanded)}
+                    >
+                        {expanded ? 'Hide filters' : 'More filters'}{advanced ? ' (active)' : ''}
+                    </button>
+
+                    <div id="history-filters" className={expanded
+                        ? 'flex flex-wrap items-end gap-3 px-4'
+                        : 'hidden md:flex flex-wrap items-end gap-3 px-4'}>
 
                         <label className="space-y-1 text-xs">
 
@@ -307,13 +320,12 @@ export default function TransactionsPage() {
 
                     )}
 
-                    <div className="overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
-
-                        <table className="w-full min-w-[900px] text-left text-sm">
+                    <div className="ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
+                        <table role="table" className="ledger ledger-900 w-full min-w-[900px] text-left text-sm">
 
                             <thead className="border-b border-gray-200 text-xs text-text-secondary">
 
-                                <tr>
+                                <tr role="row">
 
                                     {[
                                         'Reference',
@@ -325,7 +337,7 @@ export default function TransactionsPage() {
                                         'Action',
                                     ].map(label => (
 
-                                        <th
+                                        <th role="columnheader"
                                             key={label}
                                             scope="col"
                                             className="px-4 py-4 font-normal"
@@ -343,25 +355,25 @@ export default function TransactionsPage() {
 
                                 {invalidDates ? (
 
-                                    <tr>
-                                        <td colSpan={7} className="p-12 text-center">
+                                    <tr role="row">
+                                        <td role="cell" colSpan={7} className="p-12 text-center">
                                             Select a valid date range.
                                         </td>
                                     </tr>
 
                                 ) : query.isPending ? (
 
-                                    <tr>
-                                        <td colSpan={7} className="p-12 text-center">
+                                    <tr role="row">
+                                        <td role="cell" colSpan={7} className="p-12 text-center">
                                             Loading transactions...
                                         </td>
                                     </tr>
 
                                 ) : query.isError ? (
 
-                                    <tr>
+                                    <tr role="row">
 
-                                        <td colSpan={7} className="p-12 text-center">
+                                        <td role="cell" colSpan={7} className="p-12 text-center">
 
                                             <p className="text-red-700">
                                                 {getApiError(query.error)}
@@ -380,9 +392,9 @@ export default function TransactionsPage() {
 
                                 ) : transactions.length === 0 ? (
 
-                                    <tr>
+                                    <tr role="row">
 
-                                        <td colSpan={7} className="p-12 text-center">
+                                        <td role="cell" colSpan={7} className="p-12 text-center">
 
                                             <ReceiptText
                                                 size={40}
@@ -422,16 +434,16 @@ export default function TransactionsPage() {
 
                                     return (
 
-                                        <tr
+                                        <tr role="row"
                                             key={transaction.id}
                                             className="hover:bg-gray-50"
                                         >
 
-                                            <td className="px-4 py-4">
+                                            <td role="cell" data-label="Reference" className="px-4 py-4">
                                                 {transaction.reference ?? '—'}
                                             </td>
 
-                                            <td className="px-4 py-4">
+                                            <td role="cell" data-label="Destination" className="px-4 py-4">
 
                                                 <div className="flex items-center gap-2">
 
@@ -452,7 +464,7 @@ export default function TransactionsPage() {
 
                                             </td>
 
-                                            <td className="px-4 py-4">
+                                            <td role="cell" data-label="Category" className="px-4 py-4">
 
                                                 <span className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs">
 
@@ -465,7 +477,7 @@ export default function TransactionsPage() {
 
                                             </td>
 
-                                            <td className="whitespace-nowrap px-4 py-4">
+                                            <td role="cell" data-label="Date" className="whitespace-nowrap px-4 py-4">
 
                                                 {transaction.createdAt
                                                     ? new Date(transaction.createdAt)
@@ -474,7 +486,7 @@ export default function TransactionsPage() {
 
                                             </td>
 
-                                            <td className="px-4 py-4">
+                                            <td role="cell" data-label="Status" className="px-4 py-4">
 
                                                 <TransactionStatus
                                                     status={transaction.status}
@@ -482,11 +494,11 @@ export default function TransactionsPage() {
 
                                             </td>
 
-                                            <td className={`whitespace-nowrap px-4 py-4 font-medium ${amountColor}`}>
+                                            <td role="cell" data-label="Amount" className={`whitespace-nowrap px-4 py-4 font-medium ${amountColor}`}>
                                                 {formatMoney(amount)}
                                             </td>
 
-                                            <td className="px-4 py-4">
+                                            <td role="cell" data-label="Action" className="px-4 py-4">
 
                                                 <button
                                                     aria-label={`View transaction ${transaction.reference ?? transaction.id}`}

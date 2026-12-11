@@ -124,7 +124,7 @@ export default function SalaryPage() {
     }
 
     return (
-        <section className="min-h-[calc(100dvh-63px)] bg-[#fbfdff] lg:p-9 space-y-6">
+        <section className="min-h-[calc(100dvh-63px)] bg-[#fbfdff] lg:p-9 wrap-anywhere space-y-6">
 
             <header>
 
@@ -156,7 +156,7 @@ export default function SalaryPage() {
                 {/* Salary account */}
                 <article className="rounded-[24px] bg-linear-to-br from-black to-primary-dark text-white p-6">
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
 
                         <h2 className="text-lg">
                             Salary Account Balance
@@ -166,7 +166,7 @@ export default function SalaryPage() {
 
                     </div>
 
-                    <p className="mt-5 text-4xl font-semibold">
+                    <p className="mt-5 text-3xl sm:text-4xl font-semibold">
                         {formatMoney(
                             account?.balance,
                             account?.currency ?? 'NGN'
@@ -214,7 +214,7 @@ export default function SalaryPage() {
                                     Account Number
                                 </p>
 
-                                <div className="mt-1 flex items-center gap-3">
+                                <div className="mt-1 flex flex-wrap items-center gap-3">
 
                                     <p className="text-xl tracking-wider">
                                         {account.accountNumber ?? '—'}
@@ -281,7 +281,7 @@ export default function SalaryPage() {
                 {/* Income summary */}
                 <article className="rounded-[24px] border border-navigation-border bg-white p-6">
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap gap-2 items-center justify-between">
 
                         <h2 className="text-lg font-medium">
                             Salary Income Source

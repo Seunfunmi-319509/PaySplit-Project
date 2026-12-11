@@ -120,17 +120,18 @@ export default function KycPage() {
     const activeCountry =
         country || verificationCountry
 
-    const countries = Array.isArray(countriesQuery.data)
-        ? countriesQuery.data
-        : countriesQuery.data?.data ?? countriesQuery.data?.countries ?? []
-
+    const payload = countriesQuery.data
+    const list = Array.isArray(payload)
+        ? payload
+        : payload?.data ?? payload?.countries
+    const countries = Array.isArray(list)
+        ? list.filter(item => (item?.code || item?.countryCode) && item.dialCode)
+        : []
     const phoneCodes = Object.fromEntries(
-    countries.map(item => [
-        item.code,
-        item.dialCode,
-    ])
-)
-        const refreshVerification = async () => {
+        countries.map(item => [item.code || item.countryCode, item.dialCode])
+    )
+
+    const refreshVerification = async () => {
         await Promise.all([
             queryClient.invalidateQueries({
                 queryKey: ['kyc', 'status'],
@@ -268,7 +269,7 @@ export default function KycPage() {
         return (
             <div className="max-w-md mx-auto p-6 space-y-4">
 
-                <p>Unable to load verification details.</p>
+                <h1 role="alert" className="text-xl font-medium">Unable to load verification details.</h1>
 
                 <Button onClick={() => {
                     dashboardQuery.refetch()
@@ -377,7 +378,7 @@ export default function KycPage() {
                 className="flex flex-1 flex-col justify-between gap-10"
             >
 
-                <div className="space-y-[43px]">
+                <div className="space-y-6 lg:space-y-[43px]">
 
                     {step === 0 && (
 
@@ -409,6 +410,7 @@ export default function KycPage() {
 
                                     <select
                                         id="country"
+                                        disabled={countriesQuery.isPending || !countries.length}
                                         value={country}
                                         onChange={event =>
                                             setCountry(event.target.value)
@@ -418,13 +420,13 @@ export default function KycPage() {
                                     >
 
                                         <option value="">
-                                            Select your country
+                                            {countriesQuery.isPending ? 'Loading countries…' : 'Select your country'}
                                         </option>
 
                                         {countries.map(item => {
 
                                             const code =
-                                                item.code ?? item.countryCode
+                                                item.code || item.countryCode
 
                                             return (
                                                 <option
@@ -438,7 +440,7 @@ export default function KycPage() {
 
                                     </select>
 
-                                    {countriesQuery.isError && (
+                                    {!countriesQuery.isPending && !countries.length && (
                                         <button
                                             type="button"
                                             onClick={() => countriesQuery.refetch()}
@@ -459,7 +461,7 @@ export default function KycPage() {
                                         Mobile Phone Number
                                     </label>
 
-                                    <div className="flex min-h-[60px] rounded-xl border border-[#d0d5dd] bg-white overflow-hidden">
+                                    <div className="flex min-h-[60px] rounded-xl border border-[#d0d5dd] bg-white overflow-hidden focus-within:ring-2 focus-within:ring-primary-dark">
 
                                         <span className="flex items-center px-4 border-r border-[#d0d5dd] text-text-muted">
 
@@ -784,7 +786,7 @@ export default function KycPage() {
                         type="submit"
                         isLoading={mutation.isPending}
                         disabled={
-                            step === 0 && countriesQuery.isPending
+                            step === 0 && (countriesQuery.isPending || !countries.length)
                         }
                         className="min-h-[60px]"
                     >

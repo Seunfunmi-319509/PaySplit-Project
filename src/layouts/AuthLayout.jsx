@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
     Outlet,
     useNavigate,
     useLocation,
 } from 'react-router-dom'
 
-import LandingPage from '../features/auth/LandingPage'
-
 import authSymbol from '../assets/figma/auth-symbol.svg'
 import closeIcon from '../assets/figma/profile-close.svg'
 
 import './auth-layout.css'
+
+const LandingPage = lazy(() => import('../features/auth/LandingPage'))
 
 export default function AuthLayout() {
     const navigate = useNavigate()
@@ -70,7 +70,9 @@ export default function AuthLayout() {
 
     return (
         <>
-            <LandingPage />
+            <Suspense fallback={null}>
+                <LandingPage />
+            </Suspense>
 
             <dialog
                 ref={dialogRef}

@@ -168,7 +168,7 @@ export default function SettingsPage() {
 
                 </aside>
 
-                <div className="mx-auto w-full max-w-2xl p-2 sm:p-6">
+                <div className="mx-auto min-w-0 w-full max-w-2xl p-2 sm:p-6">
 
                     {activeTab === 'profile' && (
 
@@ -235,7 +235,7 @@ export default function SettingsPage() {
                             Are you sure you want to log out?
                         </p>
 
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid sm:grid-cols-2 gap-3">
 
                             <Button
                                 variant="outline"

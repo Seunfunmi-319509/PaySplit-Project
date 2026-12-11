@@ -52,13 +52,12 @@ export default function SplitHistory() {
                 Split Execution History
             </h2>
 
-            <div className="overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
-
-                <table className="w-full min-w-[600px] text-left text-sm">
+            <div className="ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
+                <table role="table" className="ledger ledger-600 w-full min-w-[600px] text-left text-sm">
 
                     <thead className="border-b border-gray-200 text-text-secondary">
 
-                        <tr>
+                        <tr role="row">
 
                             {[
                                 'Date',
@@ -68,7 +67,7 @@ export default function SplitHistory() {
                                 'Action',
                             ].map(label => (
 
-                                <th
+                                <th role="columnheader"
                                     key={label}
                                     scope="col"
                                     className="p-4 font-normal"
@@ -86,16 +85,16 @@ export default function SplitHistory() {
 
                         {historyQuery.isPending ? (
 
-                            <tr>
-                                <td colSpan={5} className="p-10 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={5} className="p-10 text-center">
                                     Loading split history...
                                 </td>
                             </tr>
 
                         ) : historyQuery.isError ? (
 
-                            <tr>
-                                <td colSpan={5} className="p-10 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={5} className="p-10 text-center">
 
                                     <button
                                         onClick={() => historyQuery.refetch()}
@@ -109,8 +108,8 @@ export default function SplitHistory() {
 
                         ) : runs.length === 0 ? (
 
-                            <tr>
-                                <td colSpan={5} className="p-10 text-center">
+                            <tr role="row">
+                                <td role="cell" colSpan={5} className="p-10 text-center">
 
                                     <p className="font-medium">
                                         No split executions yet
@@ -125,31 +124,31 @@ export default function SplitHistory() {
 
                         ) : runs.map(run => (
 
-                            <tr key={run.id}>
+                            <tr role="row" key={run.id}>
 
-                                <td className="p-4">
+                                <td role="cell" data-label="Date" className="p-4">
                                     {run.createdAt
                                         ? new Date(run.createdAt)
                                             .toLocaleDateString('en-GB')
                                         : '—'}
                                 </td>
 
-                                <td className="p-4">
+                                <td role="cell" data-label="Reference" className="p-4">
                                     {run.reference ?? '—'}
                                 </td>
 
-                                <td className="p-4">
+                                <td role="cell" data-label="Allocated" className="p-4">
                                     {formatMoney(
                                         run.totalAllocated ??
                                         run.allocatedAmount
                                     )}
                                 </td>
 
-                                <td className="p-4 capitalize">
+                                <td role="cell" data-label="Status" className="p-4 capitalize">
                                     {run.status?.replaceAll('_', ' ')}
                                 </td>
 
-                                <td className="p-4">
+                                <td role="cell" data-label="Action" className="p-4">
 
                                     <button
                                         onClick={() => setSelectedId(run.id)}

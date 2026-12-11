@@ -69,7 +69,7 @@ export default function FinancialMetrics({ data }) {
     const fundStatus = nextSplit?.fundStatus ?? 'unavailable'
 
     return (
-        <section className="hidden lg:grid grid-cols-[1.46fr_repeat(3,minmax(0,1fr))] gap-5 px-9 py-5 text-charcoal">
+        <section className="hidden lg:grid grid-cols-[minmax(0,1.46fr)_repeat(3,minmax(0,1fr))] gap-3 xl:gap-5 px-5 xl:px-9 py-5 text-charcoal">
 
             {/* Salary account */}
             <article className="min-w-0 flex flex-col justify-center">

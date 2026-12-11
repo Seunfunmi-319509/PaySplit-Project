@@ -115,7 +115,7 @@ export default function LoginPage() {
                     to="/forgot-password"
                     className="text-sm text-[#0876b9] font-medium text-right underline"
                 >
-                    Forgot Password?
+                    Forgot password
                 </Link>
 
                 {loginMutation.isError && (
@@ -126,7 +126,7 @@ export default function LoginPage() {
 
                 <div className="auth-submit-area space-y-4">
                     <Button type="submit" isLoading={loginMutation.isPending}>
-                        <span className="lg:hidden">Log In</span>
+                        <span className="lg:hidden">Login</span>
                         <span className="hidden lg:inline">Confirm</span>
                     </Button>
                     <p className="auth-switch-desktop">
