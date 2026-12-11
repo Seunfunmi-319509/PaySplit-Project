@@ -76,13 +76,14 @@ export default function MobileHome({ data, latestNotification, unreadCount, prof
 
             <div className="m-home-hero">
                 <div className="m-home-top">
-                    <Link to="/settings" className="m-home-user" aria-label="Open profile and settings">
+                    <Link to="/settings" className="m-home-user">
                         {profileImage
                             ? <img src={profileImage} alt="" className="m-home-avatar" />
                             : <span className="m-home-avatar" aria-hidden="true">{initial}</span>}
                         <span>
                             <h1 id="m-home-greeting">Hello, {data.firstName || 'there'}!</h1>
                             <span className="m-home-date"><b>{weekday},</b> {date}</span>
+                            <span className="sr-only">Open profile and settings</span>
                         </span>
                     </Link>
 

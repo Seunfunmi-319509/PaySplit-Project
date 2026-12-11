@@ -131,3 +131,22 @@ Checked against the PRD (v1.2), the Frontend role brief and the Project Scope. W
 - Statements are CSV-only from the API (see the PDF note above).
 
 **Out of scope for this frontend:** the admin portal (FR-29 to FR-33) is a separate app supplied with the assessment. Email delivery, the ledger, idempotency and reconciliation belong to the backend.
+
+## Accessibility audit (WCAG 2.2 AA)
+
+axe-core 4.14 (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) was run on every route at 390 and 1440 px, with and without data. It was also run on login validation errors and inside every dialog. The result is **0 violations**.
+
+Fixed in this pass:
+- Accessible names now contain the visible text (2.5.3): the account button, mobile home greeting and history rows.
+- Error text was raised to red-700 (1.4.3).
+- The unread-notification dot no longer carries an invalid `aria-label`.
+- The mobile summary pager has 24 px targets (2.5.8).
+- Search fields wrapped in labels now show a visible focus ring (2.4.7).
+- The account menu returns focus to its button when it closes (2.4.3).
+
+Checked by script:
+- A Tab sweep reaches every control on every route with a visible focus ring, and never lands on a hidden element.
+- Every dialog is named, receives focus on open, closes with Escape and returns focus to its trigger.
+- No route overflows horizontally at 320 px.
+
+Automated tools cover part of WCAG. A screen-reader pass with NVDA or VoiceOver is still recommended.

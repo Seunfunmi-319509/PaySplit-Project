@@ -225,10 +225,11 @@
     .m-home-link { font-weight: 500; color: #0876b9; text-decoration: underline; text-underline-position: from-font; }
     .m-home-badge { padding: 4px 6px; border-radius: 20px; background: #f7eded; color: #af4b4b; font-size: 12px; line-height: 1.4; text-transform: capitalize; }
     .m-home-badge.is-ok { background: #ecfdf3; color: #067647; }
-    .m-home-pager { display: flex; justify-content: center; gap: 1.5px; margin-top: 12px; }
-    .m-home-pager button { position: relative; width: 12px; height: 4px; border-radius: 30px; background: #0000001a; }
-    .m-home-pager button::after { content: ""; position: absolute; inset: -10px -2px; }
-    .m-home-pager [aria-current] { width: 30px; background: #000; }
+    /* 24px hit areas (WCAG 2.5.8) around the 4px Figma bars */
+    .m-home-pager { display: flex; justify-content: center; margin-top: 2px; }
+    .m-home-pager button { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 0.75px; }
+    .m-home-pager button::before { content: ""; width: 12px; height: 4px; border-radius: 30px; background: #0000001a; }
+    .m-home-pager [aria-current]::before { width: 30px; background: #000; }
     .m-home-onboarding {
         display: flex; align-items: center; gap: 10px;
         margin: 20px 14px 0; padding: 12px;
@@ -319,4 +320,39 @@
     .dest-create { order: 3; align-self: center; height: 44px; padding-inline: 20px; font-weight: 500; }
     .dest-card:has(.border-dashed) .dest-create { display: none; }
     .dest-card > .border-dashed { background: white; border-style: solid; border-color: #ededed; }
+}
+
+/* Mobile Split Rules — Figma App Design (6334:11769) */
+@media (max-width: 1023px) {
+    .split-shell { margin: 0; padding: 0 !important; }
+    .split-alloc-m {
+        display: grid; gap: 10px; padding: 16px 10px;
+        border: 1px solid #d6edfd80; border-radius: 16px;
+        background: linear-gradient(#eaf6ff, #eaf6ff00), white;
+    }
+    .split-alloc-m-head { display: flex; justify-content: space-between; gap: 8px; font: 400 14px/normal Inter, sans-serif; color: #5c5c5c; }
+    .split-alloc-m-head strong { font-weight: 500; color: #121212; }
+    .split-alloc-m-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font: 400 12px/normal Inter, sans-serif; color: #171918; }
+    .split-alloc-m-legend li { display: flex; align-items: center; gap: 6px; }
+    .split-alloc-m-legend i { width: 10px; height: 10px; border-radius: 40px; }
+    .split-alloc-m-tiles {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+        padding: 6px; border-radius: 20px; background: #ebf6fe;
+    }
+    .split-alloc-m-tiles > div { display: grid; gap: 20px; padding: 7px 10px; border-radius: 12px; background: white; min-width: 0; }
+    .split-alloc-m-tiles dt { font: 500 10px/normal Inter, sans-serif; color: #555653; }
+    .split-alloc-m-tiles dd { font: 500 20px/normal Inter, sans-serif; color: #171918; overflow-wrap: anywhere; }
+    .split-rules-m { display: grid; gap: 12px; }
+    .split-rules-m h2 { font: 500 14px/normal Inter, sans-serif; color: #171918; }
+    .split-rules-m-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .split-rules-m .m-history-empty { margin: 0; }
+    .split-rules-m-list { display: grid; gap: 12px; }
+    .split-rules-m-list li { border-radius: 12px; background: white; }
+    .split-rules-m-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 68px; padding: 12px 10px; text-align: left; }
+    .split-rules-m-name { display: block; font: 500 14px/normal Inter, sans-serif; color: #171918; }
+    .split-rules-m-sub { display: block; margin-top: 4px; font: 400 12px/normal Inter, sans-serif; color: #6b6b6b; }
+    .split-rules-m-badge { flex: none; padding: 4px 6px; border-radius: 20px; background: #eef5f0; color: #3f7a4b; font: 500 12px/1.4 Inter, sans-serif; }
+    .split-rules-m-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 10px 12px; }
+    .split-rules-m-actions button { min-height: 40px; border-radius: 10px; background: #f7f7f7; font: 500 13px/1 Inter, sans-serif; color: #171918; }
+    .split-rules-m-actions button:disabled { opacity: .5; }
 }

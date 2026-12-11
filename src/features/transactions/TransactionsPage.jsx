@@ -242,7 +242,6 @@ export default function TransactionsPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedId(transaction.id)}
-                                                aria-label={`${name}, ${formatMoney(amount)}, ${transaction.status ?? ''}. View details`}
                                             >
                                                 <span className={`m-history-logo ${incoming ? 'is-in' : transaction.type === 'wallet' ? 'is-wallet' : 'is-out'}`} aria-hidden="true">
                                                     {incoming ? <ArrowDownLeft size={14} /> : <Send size={14} />}
@@ -259,6 +258,7 @@ export default function TransactionsPage() {
                                                     <span className={incoming ? 'text-[#0b7a16]' : 'text-[#b3402f]'}>{formatMoney(amount)}</span>
                                                     <TransactionStatus status={transaction.status} />
                                                 </span>
+                                                <span className="sr-only">View details</span>
                                             </button>
                                         </li>
                                     )

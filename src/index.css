@@ -87,3 +87,12 @@
     input, select, textarea { font-size: max(16px, 1rem); }
     [role="alert"], dialog { overflow-wrap: anywhere; }
 }
+
+/* Search fields sit inside bordered labels: show the ring on the whole field (WCAG 2.4.7). */
+label:has(> input:focus-visible) {
+    outline: 2px solid #0f324a;
+    outline-offset: 2px;
+}
+label:has(> input:focus-visible) > input:focus-visible {
+    outline: none;
+}

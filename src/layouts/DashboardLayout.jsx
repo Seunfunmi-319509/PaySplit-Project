@@ -124,7 +124,7 @@ export default function DashboardLayout() {
                                 to="/dashboard"
                                 className="lg:hidden font-bold text-xl text-primary-dark"
                             >
-                                Pay<span className="text-primary">Split</span>
+                                Pay<span className="text-[#0876b9]">Split</span>
                             </Link>
 
                             <span className="hidden lg:block text-sm text-text-secondary">
@@ -180,7 +180,7 @@ export default function DashboardLayout() {
                                 type="button"
                                 onClick={handleLogout}
                                 disabled={isLoggingOut}
-                                className="flex items-center gap-3 p-3 text-red-600"
+                                className="flex items-center gap-3 p-3 text-red-700"
                             >
                                 <LogOut size={20} />
                                 Log Out
