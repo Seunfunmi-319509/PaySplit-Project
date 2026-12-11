@@ -37,7 +37,7 @@ export default function SetupWizard({ checklist, onRefresh }) {
     const queryClient = useQueryClient()
     const heading = useRef(null)
 
-    const firstOpen = Math.max(0, setupStages.findIndex(stage => !checklist?.[stage.key]))
+    const firstOpen = Math.max(0, setupStages.findIndex(stage => !stage.soon && !checklist?.[stage.key]))
     const [step, setStep] = useState(firstOpen === -1 ? 0 : firstOpen)
     const [form, setForm] = useState(null)
     const [notice, setNotice] = useState('')
@@ -69,13 +69,13 @@ export default function SetupWizard({ checklist, onRefresh }) {
         <section className="setup-wizard" aria-labelledby="setup-wizard-title">
             <header className="setup-wizard-head">
                 <h1 id="setup-wizard-title" ref={heading} tabIndex={-1}>Configure your Salary Partitions</h1>
-                <p>Complete {setupStages.length} steps to activate automated payroll distribution.</p>
+                <p>Complete {setupStages.filter(item => !item.soon).length} steps to activate automated payroll distribution.</p>
             </header>
 
             <ol className="setup-wizard-steps" aria-label="Setup steps">
                 {setupStages.map((item, index) => {
                     const Icon = item.icon
-                    const state = done(item.key) ? 'done' : index === step ? 'current' : 'todo'
+                    const state = done(item.key) ? 'done' : index === step ? 'current' : item.soon ? 'soon' : 'todo'
                     return (
                         <li key={item.key} className={`is-${state}`} aria-current={index === step ? 'step' : undefined}>
                             <button type="button" onClick={() => { setStep(index); setNotice('') }}>
@@ -83,7 +83,7 @@ export default function SetupWizard({ checklist, onRefresh }) {
                                     {state === 'done' ? <Check size={20} strokeWidth={3} /> : <Icon size={20} />}
                                 </span>
                                 <span className="setup-wizard-label">{item.title}</span>
-                                <span className="setup-wizard-sub">{item.description}</span>
+                                <span className="setup-wizard-sub">{item.soon ? 'Soon' : item.description}</span>
                                 <span className="sr-only">{state === 'done' ? ' (done)' : state === 'current' ? ' (current step)' : ''}</span>
                             </button>
                         </li>
@@ -105,6 +105,16 @@ export default function SetupWizard({ checklist, onRefresh }) {
                             onSaved={() => advance('Salary information saved.')}
                         />
                     )
+                ) : stage.soon ? (
+                    <div className="space-y-3">
+                        <h2 className="text-base font-medium">Add a payment method</h2>
+                        <p className="text-sm text-text-secondary">
+                            Linking a debit card or another bank account isn’t available yet. In this version your
+                            salary arrives in the dedicated PaySplit account issued after verification, so you can
+                            skip this step.
+                        </p>
+                        <span className="settings-m-soon !ml-0 inline-block">Soon</span>
+                    </div>
                 ) : (
                     <div className="space-y-4">
                         <h2 className="text-base font-medium">{stepCopy[stage.key].heading}</h2>
@@ -135,7 +145,7 @@ export default function SetupWizard({ checklist, onRefresh }) {
                     </button>
                 ) : (
                     <button type="button" className="setup-wizard-primary" onClick={() => (isLast ? navigate('/dashboard') : setStep(step + 1))}>
-                        {isLast ? 'Finish' : done(stage.key) ? 'Next' : 'Skip for now'}
+                        {isLast ? 'Finish' : done(stage.key) || stage.soon ? 'Next' : 'Skip for now'}
                     </button>
                 )}
             </footer>

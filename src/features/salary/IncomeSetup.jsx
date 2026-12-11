@@ -265,7 +265,7 @@ export default function IncomeSetup({ income, onClose, embedded = false, onSaved
 
             </header>
 
-            <div className="grid grid-cols-2 min-[430px]:grid-cols-4 gap-2 px-4 sm:px-12 py-3">
+            <div className="grid grid-cols-3 min-[430px]:grid-cols-5 gap-2 px-4 sm:px-8 py-3">
 
                 {stages.map((stage, index) => {
 
@@ -292,7 +292,7 @@ export default function IncomeSetup({ income, onClose, embedded = false, onSaved
                             </p>
 
                             <p className="text-[11px] text-text-muted">
-                                {stage.description}
+                                {stage.soon ? 'Soon' : stage.description}
                             </p>
 
                         </div>

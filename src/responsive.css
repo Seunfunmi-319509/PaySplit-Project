@@ -653,3 +653,9 @@
 .settings-m-menu li > button[aria-disabled="true"] { color: #555653; }
 .settings-m-menu .settings-m-soon + svg { margin-left: 0 !important; }
 .ds-inner .settings-m-soon { margin-left: 6px; }
+.auth-remember { align-items: center; gap: 8px; font-size: 14px; color: #344054; cursor: pointer; }
+.auth-remember input { width: 16px; height: 16px; accent-color: #0876b9; }
+.auth-biometric { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #ebf6fe; color: #0876b9; }
+.is-soon .setup-wizard-icon { border-style: dashed; }
+@media (max-width: 1023px) { .setup-wizard-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.setup-wizard-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
