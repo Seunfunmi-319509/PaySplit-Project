@@ -63,7 +63,7 @@ export default function LoginPage() {
     return (
         <section className="flex flex-col gap-8">
 
-            <p className="text-sm text-right text-primary-dark">
+            <p className="auth-switch-mobile">
                 Don't have an account?{' '}
                 <Link
                     to="/signup"
@@ -113,7 +113,7 @@ export default function LoginPage() {
 
                 <Link
                     to="/forgot-password"
-                    className="text-sm text-primary font-medium text-right underline"
+                    className="text-sm text-[#0876b9] font-medium text-right underline"
                 >
                     Forgot Password?
                 </Link>
@@ -124,12 +124,15 @@ export default function LoginPage() {
                     </p>
                 )}
 
-                <Button
-                    type="submit"
-                    isLoading={loginMutation.isPending}
-                >
-                    Log In
-                </Button>
+                <div className="auth-submit-area space-y-4">
+                    <Button type="submit" isLoading={loginMutation.isPending}>
+                        <span className="lg:hidden">Log In</span>
+                        <span className="hidden lg:inline">Confirm</span>
+                    </Button>
+                    <p className="auth-switch-desktop">
+                        Don’t have an account? <Link to="/signup">Create One</Link>
+                    </p>
+                </div>
 
             </form>
         </section>
