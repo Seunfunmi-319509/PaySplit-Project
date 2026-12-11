@@ -440,7 +440,9 @@ export default function TransactionsPage() {
                                         >
 
                                             <td role="cell" data-label="Reference" className="px-4 py-4">
-                                                {transaction.reference ?? '—'}
+                                                <span className="block wrap-anywhere">{transaction.reference ?? '—'}</span>
+                                                <span className="block text-xs text-text-secondary">{transaction.description}</span>
+                                                <span className="block text-xs capitalize text-text-secondary">{transaction.type?.replaceAll('_', ' ')}</span>
                                             </td>
 
                                             <td role="cell" data-label="Destination" className="px-4 py-4">
@@ -461,6 +463,9 @@ export default function TransactionsPage() {
                                                         '—'}
 
                                                 </div>
+                                                {(transaction.sourceName || transaction.source?.name) && (
+                                                    <span className="text-xs text-text-secondary">From {transaction.sourceName ?? transaction.source.name}</span>
+                                                )}
 
                                             </td>
 

@@ -1,3 +1,5 @@
+import { canUseFunds, salaryIncome } from '../setup.js'
+import { getIncome } from '../salary/salaryService'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -104,22 +106,34 @@ export default function SplitRulesPage() {
 
     const dashboard = dashboardQuery.data
 
+    const incomeQuery = useQuery({
+        queryKey: ['income'],
+        queryFn: getIncome,
+        enabled: dashboard != null && dashboard.partition?.baselineSalary == null &&
+            dashboard.income?.monthlyAmount == null,
+    })
+
     const salary =
         dashboard?.partition?.baselineSalary ??
         dashboard?.income?.monthlyAmount ??
+        salaryIncome(incomeQuery.data)?.monthlyAmount ??
         null
 
     const canActivate =
-        dashboard?.onboarding?.kycStatus === 'approved' &&
-        dashboard?.salaryAccount?.status === 'active' &&
+        canUseFunds(dashboard) &&
         salary > 0
 
     const activeRules = rules.filter(
         rule => rule.status === 'active'
-    )
+    ).sort((a, b) => a.priority - b.priority ||
+        Date.parse(a.createdAt) - Date.parse(b.createdAt))
+
+    const allocation = calculateAllocation(activeRules, salary)
+    const overLimit = allocation.percentageTotal > 100 ||
+        (salary != null && allocation.allocated > salary)
 
     const canExecute =
-        canActivate &&
+        canActivate && !overLimit &&
         activeRules.length > 0 &&
         dashboard?.salaryAccount?.balance > 0
 
@@ -137,6 +151,7 @@ export default function SplitRulesPage() {
         )
 
     const dependenciesLoading =
+        incomeQuery.isLoading ||
         rulesQuery.isPending ||
         walletsQuery.isPending ||
         beneficiariesQuery.isPending ||
@@ -170,6 +185,9 @@ export default function SplitRulesPage() {
 
     const mutation = useMutation({
         mutationFn: action => {
+            if (action.type === 'execute' && !canExecute) {
+                throw new Error('Review your account and rules before running a split.')
+            }
             if (action.type === 'delete') {
                 return deleteSplitRule(action.rule.id)
             }
@@ -302,6 +320,16 @@ export default function SplitRulesPage() {
                 </button>
 
             </header>
+            {overLimit && (
+                <p role="alert" className="mx-5 mb-4 rounded-xl bg-amber-50 p-4 text-amber-950">
+                    Active rules exceed your current salary. Reduce or pause a rule before running a split.
+                </p>
+            )}
+            {incomeQuery.isError && salary == null && (
+                <p role="alert" className="mx-5 mb-4 text-red-700">
+                    Could not load income. <button className="underline" onClick={() => incomeQuery.refetch()}>Retry</button>
+                </p>
+            )}
 
             <div className="space-y-4 rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5">
 
@@ -681,6 +709,7 @@ export default function SplitRulesPage() {
                 ['create', 'edit'].includes(modal.type) && (
 
                     <SplitRuleForm
+                        onSaved={() => setMessage(modal.rule ? 'Split rule updated.' : 'Split rule saved.')}
                         rule={modal.rule}
                         rules={rules}
                         wallets={wallets}
@@ -735,6 +764,14 @@ export default function SplitRulesPage() {
                                         Active rules: {activeRules.length}
                                     </p>
 
+                                    <ol className="divide-y divide-slate-300">
+                                        {activeRules.map(rule => (
+                                            <li key={rule.id} className="flex flex-wrap justify-between gap-2 py-2">
+                                                <span>{rule.priority}. {getRuleDestinationName(rule)}</span>
+                                                <strong>{rule.method === 'fixed' ? formatMoney(rule.value) : rule.value + '%'}</strong>
+                                            </li>
+                                        ))}
+                                    </ol>
                                     <p>
                                         Rules execute in priority order.
                                         Actual allocations depend on
@@ -765,6 +802,7 @@ export default function SplitRulesPage() {
 
                                 <Button
                                     isLoading={mutation.isPending}
+                                    disabled={modal.type === 'execute' && (!canExecute || dependenciesLoading || dependenciesError)}
                                     onClick={() => mutation.mutate(modal)}
                                     className={
                                         modal.type === 'delete'

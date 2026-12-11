@@ -38,6 +38,7 @@ export default function SplitRuleForm({
     salary,
     canActivate,
     onClose,
+    onSaved,
 }) {
     const queryClient = useQueryClient()
 
@@ -110,6 +111,7 @@ export default function SplitRuleForm({
                 }),
             ])
 
+            onSaved?.()
             onClose()
         },
 
@@ -258,6 +260,8 @@ export default function SplitRuleForm({
                                 selectedDestination?.name ??
                                 selectedDestination?.accountName,
                             ],
+                            ['Category', selectedDestination?.category?.name ?? selectedDestination?.categoryName ?? '—'],
+                            ['Method', review.method === 'fixed' ? 'Fixed amount' : 'Percentage'],
                             ['Priority', review.priority],
                             [
                                 'Allocation',
@@ -320,9 +324,10 @@ export default function SplitRuleForm({
 
                         <Button
                             isLoading={mutation.isPending}
+                            disabled={review.status === 'active' && !canActivate}
                             onClick={() => mutation.mutate(review)}
                         >
-                            Confirm Rule
+                            {review.status === 'active' ? 'Confirm and activate' : 'Save paused rule'}
                         </Button>
 
                     </div>

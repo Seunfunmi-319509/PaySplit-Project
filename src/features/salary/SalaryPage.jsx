@@ -1,3 +1,4 @@
+import { salaryIncome } from '../setup.js'
 import { useState } from 'react'
 
 import { Link } from 'react-router-dom'
@@ -67,7 +68,7 @@ export default function SalaryPage() {
         accountQuery.data?.salaryAccount ??
         accountQuery.data
 
-    const income = incomeQuery.data?.income ?? null
+    const income = salaryIncome(incomeQuery.data)
 
     const accountActive =
         account?.status === 'active'
@@ -121,6 +122,10 @@ export default function SalaryPage() {
 
             </div>
         )
+    }
+
+    if (editing) {
+        return <IncomeSetup income={income} onClose={() => setEditing(false)} />
     }
 
     return (
@@ -448,14 +453,7 @@ export default function SalaryPage() {
 
             )}
 
-            {editing && (
 
-                <IncomeSetup
-                    income={income}
-                    onClose={() => setEditing(false)}
-                />
-
-            )}
 
         </section>
     )

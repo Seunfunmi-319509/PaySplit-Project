@@ -1,3 +1,5 @@
+import { canUseFunds } from '../setup.js'
+import { getDashboardSummary } from '../dashboard/dashboardService'
 import { useState } from 'react'
 
 import {
@@ -38,6 +40,14 @@ export default function DestinationDetails({
     const isWallet = type === 'wallet'
 
     const [confirmDelete, setConfirmDelete] = useState(false)
+    const eligibility = useQuery({
+        queryKey: ['dashboard', 'summary'],
+        queryFn: getDashboardSummary,
+        enabled: isWallet,
+        refetchOnMount: 'always',
+    })
+    const eligible = !eligibility.isError && !eligibility.isFetching && canUseFunds(eligibility.data)
+    const [reviewAmount, setReviewAmount] = useState(null)
     const [showMove, setShowMove] = useState(false)
     const [amount, setAmount] = useState('')
     const [error, setError] = useState('')
@@ -130,6 +140,7 @@ export default function DestinationDetails({
         onSuccess: async () => {
             await refresh()
 
+            setReviewAmount(null)
             setAmount('')
             setShowMove(false)
             setMessage('Request submitted. Account details refreshed.')
@@ -164,10 +175,16 @@ export default function DestinationDetails({
                 throw new Error('Enter an amount greater than zero.')
             }
 
-            if (value > item.balance) {
+            if (!eligible) throw new Error('Verification and an active salary account are required.')
+
+            if (item.balance == null || value > item.balance) {
                 throw new Error('Insufficient wallet balance.')
             }
 
+            if (reviewAmount !== value) {
+                setReviewAmount(value)
+                return
+            }
             moveMutation.mutate(value)
 
         } catch (validationError) {
@@ -280,14 +297,15 @@ export default function DestinationDetails({
 
                             <Button
                                 variant="secondary"
-                                disabled={busy || !(item.balance > 0)}
+                                disabled={busy || !eligible || !(item.balance > 0)}
                                 onClick={() => {
+                                    setReviewAmount(null)
                                     setShowMove(!showMove)
                                     setConfirmDelete(false)
                                     setError('')
                                 }}
                             >
-                                Move Funds
+                                Move to salary account
                             </Button>
 
                         ) : (
@@ -313,6 +331,15 @@ export default function DestinationDetails({
 
                     </div>
 
+                    {isWallet && !eligible && (
+                        <p role="status" className="text-sm text-text-secondary">
+                            {eligibility.isFetching ? 'Checking transfer eligibility…' : eligibility.isError
+                                ? 'Unable to check transfer eligibility.'
+                                : 'Moving funds requires completed verification and an active salary account.'}
+                            {eligibility.isError && <button className="ml-2 underline" onClick={() => eligibility.refetch()}>Retry</button>}
+                        </p>
+                    )}
+
                     {showMove && (
 
                         <form
@@ -330,9 +357,11 @@ export default function DestinationDetails({
 
                                 <input
                                     value={amount}
-                                    onChange={event =>
+                                    disabled={moveMutation.isPending}
+                                    onChange={event => {
+                                        setReviewAmount(null)
                                         setAmount(event.target.value)
-                                    }
+                                    }}
                                     inputMode="decimal"
                                     required
                                     placeholder="₦0.00"
@@ -341,11 +370,20 @@ export default function DestinationDetails({
 
                             </label>
 
+                            {reviewAmount != null && (
+                                <p role="status" className="rounded-xl bg-primary-light p-3 text-sm">
+                                    Move {formatMoney(reviewAmount)} from {item.name} to your salary account?
+                                    <span className="mt-1 block">
+                                        {item.moveFee == null ? 'Fee information unavailable.' : 'Fee: ' + formatMoney(item.moveFee)}
+                                    </span>
+                                </p>
+                            )}
                             <Button
                                 type="submit"
+                                disabled={!eligible}
                                 isLoading={moveMutation.isPending}
                             >
-                                Confirm Transfer
+                                {reviewAmount == null ? 'Review transfer' : 'Confirm transfer'}
                             </Button>
 
                         </form>

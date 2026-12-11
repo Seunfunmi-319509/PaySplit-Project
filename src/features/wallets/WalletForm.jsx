@@ -37,6 +37,7 @@ const fieldClass =
 export default function WalletForm({
     wallet,
     onClose,
+    onSaved,
 }) {
     const queryClient = useQueryClient()
 
@@ -93,6 +94,7 @@ export default function WalletForm({
                 }),
             ])
 
+            onSaved?.()
             onClose()
         },
 

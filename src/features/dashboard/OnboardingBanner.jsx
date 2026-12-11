@@ -1,3 +1,4 @@
+import { nextSetupStep } from '../setup.js'
 import { Link } from 'react-router-dom'
 import {
     ContactRound,
@@ -8,10 +9,9 @@ export default function OnboardingBanner({ onboarding }) {
     const kycCompleted =
         onboarding?.progress?.kycCompleted
 
-    const setupCompleted =
-        onboarding?.progress?.setupCompleted
+    const next = nextSetupStep(onboarding)
 
-    if (kycCompleted && setupCompleted) {
+    if (!next) {
         return null
     }
 
@@ -29,7 +29,7 @@ export default function OnboardingBanner({ onboarding }) {
                     <div>
 
                         <h2 className="text-sm font-semibold text-primary-dark">
-                            Complete Onboarding
+                            <Link to="/setup" className="underline underline-offset-4">View onboarding checklist</Link>
                         </h2>
 
                         <p className="mt-1 text-sm text-charcoal">
@@ -43,10 +43,10 @@ export default function OnboardingBanner({ onboarding }) {
                 </div>
 
                 <Link
-                    to={kycCompleted ? '/setup' : '/kyc'}
+                    to={next[0]}
                     className="flex items-center justify-center gap-2 min-h-[60px] px-5 rounded-xl bg-primary text-primary-dark text-sm font-medium"
                 >
-                    Complete Onboarding
+                    {next[1]}
                     <ArrowRight size={18} />
                 </Link>
 

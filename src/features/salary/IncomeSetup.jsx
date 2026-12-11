@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Link } from 'react-router-dom'
 
@@ -63,6 +63,8 @@ function ordinal(day) {
 }
 
 export default function IncomeSetup({ income, onClose }) {
+    const heading = useRef(null)
+    useEffect(() => { heading.current?.focus() }, [])
     const queryClient = useQueryClient()
 
     const [employer, setEmployer] = useState(
@@ -151,9 +153,9 @@ export default function IncomeSetup({ income, onClose }) {
 
             <header className="bg-linear-to-b from-[#eeeeee] to-white px-6 pt-10 pb-5 text-center">
 
-                <h2 className="text-2xl font-semibold">
+                <h1 tabIndex={-1} ref={heading} className="text-2xl font-semibold">
                     Configure your Salary Partitions
-                </h2>
+                </h1>
 
                 <p className="mt-1 text-sm text-text-secondary">
                     Complete your setup to activate automated payroll distribution.
@@ -161,7 +163,7 @@ export default function IncomeSetup({ income, onClose }) {
 
             </header>
 
-            <div className="grid grid-cols-4 gap-2 px-4 sm:px-12 py-3">
+            <div className="grid grid-cols-2 min-[430px]:grid-cols-4 gap-2 px-4 sm:px-12 py-3">
 
                 {stages.map((stage, index) => {
 
@@ -212,7 +214,7 @@ export default function IncomeSetup({ income, onClose }) {
                         to="/wallets"
                         className="block rounded-xl bg-primary py-4 text-primary-dark font-medium"
                     >
-                        Next — Create Wallet
+                        Continue to wallets
                     </Link>
 
                     <button
@@ -358,7 +360,7 @@ export default function IncomeSetup({ income, onClose }) {
                             disabled={mutation.isPending}
                             className="min-h-[60px] rounded-xl border border-[#d0d5dd] text-text-secondary"
                         >
-                            Skip
+                            Cancel
                         </button>
 
                         <Button
@@ -366,7 +368,7 @@ export default function IncomeSetup({ income, onClose }) {
                             isLoading={mutation.isPending}
                             className="min-h-[60px]"
                         >
-                            Next
+                            Save salary
                         </Button>
 
                     </footer>

@@ -55,7 +55,7 @@ export default function SetupChecklist({ onboarding }) {
 
             <div className="flex items-center justify-between">
                 <h2 className="font-semibold">
-                    Complete Your Setup
+                    Onboarding progress
                 </h2>
 
                 <span className="text-sm font-semibold text-primary-dark">
@@ -78,7 +78,7 @@ export default function SetupChecklist({ onboarding }) {
             </div>
 
             <p className="text-sm text-text-secondary">
-                Complete these steps to get the most out of PaySplit.
+                {onboarding?.progress?.setupCompleted ? 'All setup steps completed.' : 'Select any unfinished step to continue.'}
             </p>
 
             <div className="space-y-2">
@@ -98,6 +98,7 @@ export default function SetupChecklist({ onboarding }) {
                             }
 
                             <span className="flex-1 text-sm">
+                                <span className="sr-only">{step.completed ? 'Completed: ' : 'Incomplete: '}</span>
                                 {step.label}
                             </span>
 
