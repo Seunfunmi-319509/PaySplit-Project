@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 export default function VerificationCodeInput({
     value = '',
@@ -7,6 +7,14 @@ export default function VerificationCodeInput({
     error,
 }) {
     const inputRefs = useRef([])
+    const pendingFocus = useRef(null)
+
+    useLayoutEffect(() => {
+        if (pendingFocus.current !== null) {
+            inputRefs.current[pendingFocus.current]?.focus()
+            pendingFocus.current = null
+        }
+    }, [value])
 
     const digits = Array.from(
         { length: 6 },
@@ -34,7 +42,11 @@ export default function VerificationCodeInput({
             5
         )
 
-        inputRefs.current[nextIndex]?.focus()
+        if (nextValue === value) {
+            inputRefs.current[nextIndex]?.focus()
+        } else {
+            pendingFocus.current = nextIndex
+        }
     }
 
     function handleKeyDown(event, index) {
@@ -71,7 +83,11 @@ export default function VerificationCodeInput({
 
         if (pastedCode.length === 6) {
             onChange(pastedCode)
-            inputRefs.current[5]?.focus()
+            if (pastedCode === value) {
+                inputRefs.current[5]?.focus()
+            } else {
+                pendingFocus.current = 5
+            }
         } else {
             updateCode(index, pastedCode)
         }
