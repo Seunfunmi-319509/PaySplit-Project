@@ -10,6 +10,9 @@ import {
     CalendarDays,
     LogOut,
     ChevronRight,
+    ArrowLeft,
+    Copy,
+    Landmark,
 } from 'lucide-react'
 
 import { getProfile } from './settingsService'
@@ -36,6 +39,9 @@ export default function SettingsPage() {
     const { endSession } = useAuth()
 
     const [activeTab, setActiveTab] = useState('profile')
+    // Mobile follows Figma App Design / Profile: a menu page, then one sub-screen at a time.
+    const [mobileView, setMobileView] = useState(null)
+    const [copied, setCopied] = useState('')
     const [confirmLogout, setConfirmLogout] = useState(false)
     const [loggingOut, setLoggingOut] = useState(false)
 
@@ -58,6 +64,26 @@ export default function SettingsPage() {
     const kycStatus =
         dashboardQuery.data?.onboarding?.kycStatus
 
+    const fullName = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || 'Your account'
+    const accountId = profileQuery.data?.accountId ?? profile?.accountId
+    const avatar = profile?.profileImageUrl ?? profile?.avatarUrl
+    const mobileTitles = { profile: 'Profile Details', security: 'Password', notifications: 'Notification' }
+
+    function openMobile(id) {
+        setActiveTab(id)
+        setMobileView(id)
+        window.scrollTo(0, 0)
+    }
+
+    async function copyAccountId() {
+        try {
+            await navigator.clipboard.writeText(accountId)
+            setCopied('Account ID copied.')
+        } catch {
+            setCopied('Unable to copy. Please copy it manually.')
+        }
+    }
+
     async function handleLogout() {
         setLoggingOut(true)
 
@@ -71,7 +97,70 @@ export default function SettingsPage() {
     return (
         <section className="min-h-[calc(100dvh-63px)] bg-[#fbfdff] pb-5">
 
-            <header className="py-5 lg:px-9">
+            {/* Mobile, Figma App Design / Profile (6385:15867 and sub-screens) */}
+            <div className="settings-m lg:hidden">
+                <div className="settings-m-bar">
+                    {mobileView ? (
+                        <button type="button" className="settings-m-back" onClick={() => setMobileView(null)} aria-label="Back to profile menu">
+                            <ArrowLeft size={20} aria-hidden="true" />
+                        </button>
+                    ) : (
+                        <Link to="/dashboard" className="settings-m-back" aria-label="Back to home">
+                            <ArrowLeft size={20} aria-hidden="true" />
+                        </Link>
+                    )}
+                    <h1 className={mobileView ? '' : 'is-centered'}>{mobileView ? mobileTitles[mobileView] : 'Profile'}</h1>
+                </div>
+
+                {!mobileView && (
+                    <div className="settings-m-menu">
+                        <button type="button" className="settings-m-user" onClick={() => openMobile('profile')}>
+                            {avatar
+                                ? <img src={avatar} alt="" className="settings-m-avatar" />
+                                : <span className="settings-m-avatar" aria-hidden="true">{fullName[0]?.toUpperCase()}</span>}
+                            <span className="min-w-0 flex-1">
+                                <strong>{fullName}</strong>
+                                <span>{profile?.email ?? ''}</span>
+                            </span>
+                            <ChevronRight size={18} aria-hidden="true" />
+                            <span className="sr-only">Edit profile details</span>
+                        </button>
+                        {accountId && (
+                            <p className="settings-m-id">
+                                Account ID: <b>{accountId}</b>
+                                <button type="button" onClick={copyAccountId} aria-label="Copy account ID"><Copy size={14} aria-hidden="true" /></button>
+                                <span role="status" className="sr-only">{copied}</span>
+                            </p>
+                        )}
+
+                        <h2>Main</h2>
+                        <ul>
+                            <li><Link to="/salary"><Landmark size={18} aria-hidden="true" />Account Details<ChevronRight size={18} aria-hidden="true" /></Link></li>
+                            <li><button type="button" onClick={() => openMobile('notifications')}><Bell size={18} aria-hidden="true" />Notification Preference<ChevronRight size={18} aria-hidden="true" /></button></li>
+                            <li><Link to="/salary"><CalendarDays size={18} aria-hidden="true" />Salary &amp; Payday<ChevronRight size={18} aria-hidden="true" /></Link></li>
+                        </ul>
+
+                        <h2>Security</h2>
+                        <ul>
+                            <li><button type="button" onClick={() => openMobile('security')}><LockKeyhole size={18} aria-hidden="true" />Change Password<ChevronRight size={18} aria-hidden="true" /></button></li>
+                            <li>
+                                <Link to="/kyc">
+                                    <ShieldCheck size={18} aria-hidden="true" />Identity Verification
+                                    {kycStatus && <span className="settings-m-tag">{String(kycStatus).replaceAll('_', ' ')}</span>}
+                                    <ChevronRight size={18} aria-hidden="true" />
+                                </Link>
+                            </li>
+                        </ul>
+
+                        <h2>Actions</h2>
+                        <ul>
+                            <li><button type="button" className="settings-m-danger" onClick={() => setConfirmLogout(true)}><LogOut size={18} aria-hidden="true" />Logout</button></li>
+                        </ul>
+                    </div>
+                )}
+            </div>
+
+            <header className="hidden lg:block py-5 lg:px-9">
 
                 <h1 className="font-display text-2xl">
                     Settings
@@ -96,9 +185,9 @@ export default function SettingsPage() {
 
             </header>
 
-            <div className="grid gap-6 rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:p-6">
+            <div className={`${mobileView ? 'grid' : 'hidden lg:grid'} settings-panel gap-6 lg:rounded-[32px] lg:border lg:border-navigation-border lg:bg-white p-0 lg:mx-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:p-6`}>
 
-                <aside className="space-y-2 rounded-[24px] bg-[#f9f9f9] p-3">
+                <aside className="hidden lg:block space-y-2 rounded-[24px] bg-[#f9f9f9] p-3">
 
                     {tabs.map(([id, label, TabIcon]) => (
 
@@ -168,7 +257,7 @@ export default function SettingsPage() {
 
                 </aside>
 
-                <div className="mx-auto min-w-0 w-full max-w-2xl p-2 sm:p-6">
+                <div className="settings-m-content mx-auto min-w-0 w-full max-w-2xl lg:p-6">
 
                     {activeTab === 'profile' && (
 

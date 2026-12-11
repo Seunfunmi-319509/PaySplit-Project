@@ -436,3 +436,41 @@
     }
     dialog:not(.modal-page) .modal-body { padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); }
 }
+
+/* Mobile Profile — Figma App Design / Profile (6385:15867) */
+@media (max-width: 1023px) {
+    .settings-m-bar { position: relative; display: flex; align-items: center; gap: 12px; padding: 20px 0 16px; }
+    .settings-m-bar h1 { font: 600 18px/26px Inter, sans-serif; color: #171918; }
+    .settings-m-bar h1.is-centered { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 500; font-size: 16px; }
+    .settings-m-back { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: white; box-shadow: 0 0 0 1px #ededed; }
+    .settings-m-menu { display: grid; gap: 12px; }
+    .settings-m-menu h2 { margin-top: 8px; font: 500 14px/normal Inter, sans-serif; color: #171918; }
+    .settings-m-menu ul { overflow: hidden; border-radius: 12px; background: white; }
+    .settings-m-menu li + li { border-top: 1px solid #f0f0f0; }
+    .settings-m-menu li > a, .settings-m-menu li > button {
+        display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 12px;
+        font: 400 14px/normal Inter, sans-serif; color: #171918; text-align: left;
+    }
+    .settings-m-menu li > a > svg:last-child, .settings-m-menu li > button > svg:last-child { margin-left: auto; color: #6b6b6b; }
+    .settings-m-menu li > a > svg:first-child, .settings-m-menu li > button > svg:first-child { color: #0876b9; }
+    .settings-m-menu li > button.text-red-700 > svg { color: inherit; }
+    .settings-m-tag { margin-left: auto; padding: 2px 8px; border-radius: 20px; background: #ebf6fe; color: #065f97; font-size: 12px; text-transform: capitalize; }
+    .settings-m-tag + svg { margin-left: 0 !important; }
+    .settings-m-user { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border-radius: 12px 12px 0 0; background: white; text-align: left; }
+    .settings-m-user strong { display: block; font: 500 14px/normal Inter, sans-serif; color: #171918; }
+    .settings-m-user span span, .settings-m-user > span > span { display: block; margin-top: 2px; font: 400 12px/normal Inter, sans-serif; color: #6b6b6b; overflow: hidden; text-overflow: ellipsis; }
+    .settings-m-avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #ebf6fe; color: #0f324a; font-weight: 600; }
+    .settings-m-id { display: flex; align-items: center; gap: 6px; margin-top: -12px; padding: 0 12px 12px; border-radius: 0 0 12px 12px; background: white; font: 400 12px/normal Inter, sans-serif; color: #6b6b6b; }
+    .settings-m-id b { font-weight: 500; color: #171918; }
+    .settings-m-id button { display: grid; place-items: center; width: 24px; height: 24px; }
+    .settings-m-content { padding: 0; }
+}
+@media (max-width: 1023px) {
+    .settings-m-menu li > button.settings-m-danger { color: #b42318; }
+    .settings-m-menu li > button.settings-m-danger > svg { margin-left: 0 !important; color: inherit; }
+    /* The bar already names the sub-screen; keep its heading for screen readers only */
+    .settings-m-content > section > div:first-child > h2 {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    .settings-m-content > section > div:first-child > h2 + p { margin-top: -8px; }
+}
