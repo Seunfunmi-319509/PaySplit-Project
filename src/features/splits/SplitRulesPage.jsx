@@ -16,7 +16,6 @@ import {
     GitBranch,
     Plus,
     ChevronRight,
-    ChevronDown,
 } from 'lucide-react'
 
 import {
@@ -38,6 +37,7 @@ import { getDashboardSummary } from '../dashboard/dashboardService'
 
 import SplitAllocation from './SplitAllocation'
 import SplitRuleForm from './SplitRuleForm'
+import RuleDetails from './RuleDetails'
 import { getRuleDestinationId } from './splitUtils'
 import SplitHistory from './SplitHistory'
 
@@ -82,7 +82,6 @@ export default function SplitRulesPage() {
     const [modal, setModal] = useState(null)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
-    const [expandedRule, setExpandedRule] = useState(null)
     const [searchParams, setSearchParams] = useSearchParams()
     const { hash } = useLocation()
 
@@ -484,48 +483,29 @@ export default function SplitRulesPage() {
                         </div>
                     ) : (
                         <ul className="split-rules-m-list">
-                            {visibleRules.map(rule => {
-                                const open = expandedRule === rule.id
-                                return (
-                                    <li key={rule.id}>
-                                        <button
-                                            type="button"
-                                            className="split-rules-m-row"
-                                            aria-expanded={open}
-                                            aria-controls={`rule-actions-${rule.id}`}
-                                            onClick={() => setExpandedRule(open ? null : rule.id)}
-                                        >
-                                            <span className="min-w-0 flex-1">
-                                                <span className="split-rules-m-name">{rule.name}</span>
-                                                <span className="split-rules-m-sub">
-                                                    {getRuleDestinationName(rule)} · Priority {rule.priority} · <span className="capitalize">{rule.status}</span>
-                                                </span>
+                            {visibleRules.map(rule => (
+                                <li key={rule.id}>
+                                    <button
+                                        type="button"
+                                        className="split-rules-m-row"
+                                        onClick={() => openModal({ type: 'details', rule })}
+                                    >
+                                        <span className="min-w-0 flex-1">
+                                            <span className="split-rules-m-name">{rule.name}</span>
+                                            <span className="split-rules-m-sub">
+                                                {getRuleDestinationName(rule)} · Priority {rule.priority} · <span className="capitalize">{rule.status}</span>
                                             </span>
-                                            <span className="split-rules-m-badge">
-                                                {rule.method === 'fixed'
-                                                    ? `Fixed ${formatMoney(rule.value)}`
-                                                    : `${rule.value}%`}
-                                            </span>
-                                            {open
-                                                ? <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[#6b6b6b]" />
-                                                : <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#6b6b6b]" />}
-                                        </button>
-                                        {open && (
-                                            <div id={`rule-actions-${rule.id}`} className="split-rules-m-actions">
-                                                <button type="button" disabled={dependenciesError || dependenciesLoading} onClick={() => openModal({ type: 'edit', rule })}>
-                                                    Edit
-                                                </button>
-                                                <button type="button" disabled={mutation.isPending} onClick={() => handleStatus(rule)}>
-                                                    {rule.status === 'active' ? 'Pause' : 'Activate'}
-                                                </button>
-                                                <button type="button" className="text-red-700" disabled={mutation.isPending} onClick={() => openModal({ type: 'delete', rule })}>
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        )}
-                                    </li>
-                                )
-                            })}
+                                        </span>
+                                        <span className="split-rules-m-badge">
+                                            {rule.method === 'fixed'
+                                                ? `Fixed ${formatMoney(rule.value)}`
+                                                : `${rule.value}%`}
+                                        </span>
+                                        <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#6b6b6b]" />
+                                        <span className="sr-only">View details</span>
+                                    </button>
+                                </li>
+                            ))}
                         </ul>
                     )}
                 </section>
@@ -683,9 +663,14 @@ export default function SplitRulesPage() {
 
                                         <td role="cell" data-label="Rule Name" className="px-4 py-4">
 
-                                            <p className="font-medium">
+                                            <button
+                                                type="button"
+                                                className="font-medium text-left hover:underline"
+                                                onClick={() => openModal({ type: 'details', rule })}
+                                            >
                                                 {rule.name}
-                                            </p>
+                                                <span className="sr-only"> details</span>
+                                            </button>
 
                                             <span className={`text-xs capitalize ${
                                                 rule.status === 'active'
@@ -841,6 +826,20 @@ export default function SplitRulesPage() {
                 <SplitHistory />
 
             </div>
+
+            {modal?.type === 'details' && (
+                <RuleDetails
+                    rule={modal.rule}
+                    busy={mutation.isPending}
+                    onClose={() => setModal(null)}
+                    onEdit={rule => openModal({ type: 'edit', rule })}
+                    onToggle={rule => {
+                        setModal(null)
+                        handleStatus(rule)
+                    }}
+                    onDelete={rule => openModal({ type: 'delete', rule })}
+                />
+            )}
 
             {formModal &&
                 ['create', 'edit'].includes(formModal.type) && (

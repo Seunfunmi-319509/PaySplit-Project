@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef } from 'react'
-import { X } from 'lucide-react'
+import { X, ArrowLeft } from 'lucide-react'
 
 export default function Modal({
     title,
@@ -7,7 +7,9 @@ export default function Modal({
     children,
     onClose,
     busy = false,
+    variant = 'dialog',
 }) {
+    const isPage = variant === 'page'
     const titleId = useId()
     const dialogRef = useRef(null)
 
@@ -40,11 +42,23 @@ export default function Modal({
                     onClose()
                 }
             }}
-            className="fixed inset-0 m-auto w-[calc(100%-32px)] max-w-[540px] max-h-[90dvh] overflow-y-auto rounded-[24px] border border-navigation-border bg-white p-0 text-charcoal shadow-2xl backdrop:bg-black/40"
+            className={`fixed inset-0 m-auto w-[calc(100%-32px)] max-w-[540px] max-h-[90dvh] overflow-y-auto rounded-[24px] border border-navigation-border bg-white p-0 text-charcoal shadow-2xl backdrop:bg-black/40 ${isPage ? 'modal-page' : ''}`}
         >
-            <header className="flex items-start justify-between gap-4 border-b border-navigation-border p-6">
+            <header className="modal-head flex items-start justify-between gap-4 border-b border-navigation-border p-6">
 
-                <div>
+                {isPage && (
+                    <button
+                        type="button"
+                        aria-label="Back"
+                        onClick={onClose}
+                        disabled={busy}
+                        className="modal-back hidden size-11 shrink-0 items-center justify-center rounded-full bg-white"
+                    >
+                        <ArrowLeft size={20} aria-hidden="true" />
+                    </button>
+                )}
+
+                <div className="min-w-0">
 
                     <h2
                         id={titleId}
@@ -66,14 +80,14 @@ export default function Modal({
                     aria-label="Close dialog"
                     onClick={onClose}
                     disabled={busy}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-100 disabled:opacity-50"
+                    className="modal-close flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-100 disabled:opacity-50"
                 >
                     <X size={20} />
                 </button>
 
             </header>
 
-            <div className="p-6">
+            <div className="modal-body p-6">
                 {children}
             </div>
 
