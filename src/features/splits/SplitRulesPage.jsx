@@ -126,7 +126,9 @@ export default function SplitRulesPage() {
         : null
 
     const requestedModal =
-        searchParams.get('new') === '1' && requestedId && !rulesQuery.isPending
+        searchParams.get('new') === '1' && !requestedId && !rulesQuery.isPending
+            ? { type: 'create' }
+        : searchParams.get('new') === '1' && requestedId && !rulesQuery.isPending
             ? linkedRule
                 ? { type: 'edit', rule: linkedRule, notice: 'This destination already has a split rule. Reconfigure it here.' }
                 : { type: 'create', preset: { destinationType: requestedType, destinationId: requestedId } }
@@ -701,8 +703,7 @@ export default function SplitRulesPage() {
                                         <td role="cell" data-label="Date Created" className="px-4 py-4 whitespace-nowrap">
 
                                             {rule.createdAt
-                                                ? new Date(rule.createdAt)
-                                                    .toLocaleDateString('en-GB')
+                                                ? `${new Date(rule.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Africa/Lagos' })} | ${new Date(rule.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }).replace(' ', '')}`
                                                 : '—'}
 
                                         </td>

@@ -568,3 +568,66 @@
 .dest-history .m-history-tabs { display: flex; height: 40px; padding: 2px; border: 1px solid #e4e4e4; border-radius: 12px; background: #e4e4e445; }
 .dest-history .m-history-tabs button { min-width: 44px; padding: 0 10px; border-radius: 10px; font: 400 14px/normal Inter, sans-serif; color: #000; }
 .dest-history .m-history-tabs [aria-pressed="true"] { background: white; }
+
+/* Setup wizard — Figma web "Configure your Salary Partitions" (6113:34494, 6148:38951) */
+.setup-page { padding: 24px 16px 40px; }
+@media (min-width: 1024px) { .setup-page { padding: 48px 20px; } }
+.setup-wizard { max-width: 680px; margin: 0 auto; overflow: hidden; border: 1px solid #e4e4e4; border-radius: 20px; background: white; box-shadow: 0 12px 40px #0f324a14; }
+.setup-wizard-head { padding: 36px 24px 12px; text-align: center; background: linear-gradient(#eeeeee, white); }
+.setup-wizard-head h1 { font: 600 22px/30px "DM Sans", Inter, sans-serif; color: #171918; }
+.setup-wizard-head h1:focus { outline: none; }
+.setup-wizard-head p { margin-top: 4px; font-size: 13px; color: #475467; }
+.setup-wizard-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 16px 4px; }
+.setup-wizard-steps li { position: relative; }
+.setup-wizard-steps li + li::before { content: ""; position: absolute; top: 22px; right: calc(50% + 26px); left: calc(-50% + 26px); height: 2px; background: #e4e4e4; }
+.setup-wizard-steps li.is-done + li::before, .setup-wizard-steps li.is-done + li.is-current::before { background: #33a7f5; }
+.setup-wizard-steps button { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 2px 0 8px; border-radius: 12px; }
+.setup-wizard-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e4e4e4; border-radius: 12px; background: white; color: #8a8a8a; }
+.is-current .setup-wizard-icon { border-color: transparent; background: #ccecff; color: #0876b9; }
+.is-done .setup-wizard-icon { border-color: transparent; background: #ccecff; color: #0876b9; }
+.setup-wizard-label { font: 400 14px/normal "DM Sans", Inter, sans-serif; color: #171918; }
+.setup-wizard-sub { font-size: 11px; color: #667085; }
+.setup-wizard-body { padding: 20px 24px; }
+.setup-wizard-action { min-height: 48px; padding: 0 20px; border: 1px solid #d6edfd; border-radius: 12px; background: #ebf6fe; color: #065f97; font-weight: 500; }
+.setup-wizard-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 24px 24px; border-top: 1px solid #e4e4e4; }
+.setup-wizard-secondary, .setup-wizard-primary { display: grid; place-items: center; min-height: 56px; border-radius: 12px; font: 500 15px/normal Inter, sans-serif; }
+.setup-wizard-secondary { border: 1px solid #d0d5dd; color: #344054; background: white; }
+.setup-wizard-primary { background: #33a7f5; color: #0f324a; }
+@media (max-width: 479px) {
+    .setup-wizard-head { padding-top: 24px; }
+    .setup-wizard-steps { padding-inline: 4px; }
+    .setup-wizard-steps li + li::before { display: none; }
+    .setup-wizard-body, .setup-wizard-foot { padding-inline: 16px; }
+}
+
+/* Desktop Profile & Setting — Figma web 6187:45479 */
+.ds-grid { display: grid; grid-template-columns: minmax(280px, 0.9fr) minmax(0, 2.1fr); gap: 12px; padding: 12px; border: 1px solid #e4e4e4; border-radius: 32px; background: white; }
+.ds-side, .ds-main { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.ds-main { padding: 6px; border: 1px solid #e4e4e4; border-radius: 24px; background: #f9f9f9; }
+.ds-profile { display: grid; gap: 16px; padding: 16px; border-radius: 20px; background: linear-gradient(#e8f4fc, #ffffff00), white; border: 1px solid #d6edfd; }
+.ds-avatar { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: white; box-shadow: 0 0 0 3px white, 0 0 0 4px #d6edfd; color: #0f324a; font: 600 24px/1 Inter, sans-serif; }
+.ds-name { font: 500 22px/28px Inter, sans-serif; color: #171918; overflow-wrap: anywhere; }
+.ds-facts { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid #d6edfd; font-size: 14px; }
+.ds-facts div { display: flex; justify-content: space-between; gap: 12px; }
+.ds-facts dt { color: #555653; }
+.ds-facts dd { display: flex; align-items: center; gap: 6px; color: #171918; font-weight: 500; }
+.ds-facts button, .ds-account button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; }
+.ds-card { padding: 12px; border: 1px solid #e4e4e4; border-radius: 24px; background: #f9f9f9; }
+.ds-card h2, .ds-section h2 { margin: 6px 6px 10px; font: 400 16px/normal Inter, sans-serif; color: #171918; }
+.ds-inner { padding: 14px; border: 1px solid #ededed; border-radius: 16px; background: white; }
+.ds-account { display: grid; gap: 12px; }
+.ds-account dt { font-size: 12px; color: #555653; }
+.ds-account dd { margin-top: 2px; font: 500 14px/normal Inter, sans-serif; color: #171918; }
+.ds-number { font: 500 28px/1.2 "DM Sans", Inter, sans-serif; letter-spacing: .5px; overflow-wrap: anywhere; }
+.ds-wallets { display: grid; gap: 8px; }
+.ds-wallet { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: linear-gradient(90deg, #eafbea, white); color: #171918; }
+.ds-wallet.accent-orange, .ds-wallet.accent-red { background: linear-gradient(90deg, #fdeee8, white); }
+.ds-wallet.accent-purple, .ds-wallet.accent-pink { background: linear-gradient(90deg, #f1ebfd, white); }
+.ds-wallet.accent-blue, .ds-wallet.accent-teal { background: linear-gradient(90deg, #e8f4fc, white); }
+.ds-wallet.accent-yellow { background: linear-gradient(90deg, #fdf6e3, white); }
+.ds-section { padding: 6px; }
+/* Section headings come from the wrapper; hide the components' own duplicate titles */
+.ds-section .ds-inner > section > div:first-child > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ds-outline { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 1px solid #33a7f5; border-radius: 12px; color: #065f97; font-size: 14px; font-weight: 500; }
+.ds-outline.is-danger { border-color: #e0a29b; color: #b42318; }
+.ds-section .ds-inner form > h3:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
