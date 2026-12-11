@@ -20,6 +20,7 @@ import SetupPage from '../features/dashboard/SetUpPage'
 import KycPage from '../features/kyc/KycPage'
 import SalaryPage from '../features/salary/SalaryPage'
 import DestinationsPage from '../features/destinations/DestinationsPage'
+import SplitRulesPage from '../features/splits/SplitRulesPage'
 
 export default function AppRoutes() {
     return (
@@ -86,7 +87,7 @@ export default function AppRoutes() {
 
                     <Route
                         path="/split-rules"
-                        element={<PlaceholderPage title="Split Rules" />}
+                        element={<SplitRulesPage />}
                     />
 
                     <Route
