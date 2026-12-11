@@ -113,7 +113,7 @@ export default function LoginPage() {
 
                 <Link
                     to="/forgot-password"
-                    className="text-sm text-[#0876b9] font-medium text-right underline"
+                    className="self-end text-sm text-[#0876b9] font-medium hover:underline focus-visible:underline"
                 >
                     Forgot password
                 </Link>

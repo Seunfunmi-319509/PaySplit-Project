@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useState, useRef } from 'react'
 
 import {
     useQuery,
@@ -40,6 +41,9 @@ export default function WalletForm({
     onSaved,
 }) {
     const queryClient = useQueryClient()
+    const navigate = useNavigate()
+    const createRuleAfterSave = useRef(false)
+    const [pendingAction, setPendingAction] = useState('save')
 
     const [name, setName] = useState(
         wallet?.name ?? ''
@@ -78,7 +82,7 @@ export default function WalletForm({
                 ? updateWallet(wallet.id, data)
                 : createWallet(data),
 
-        onSuccess: async () => {
+        onSuccess: async response => {
             await Promise.all([
                 queryClient.invalidateQueries({
                     queryKey: ['wallets'],
@@ -96,6 +100,11 @@ export default function WalletForm({
 
             onSaved?.()
             onClose()
+
+            const createdId = response?.id ?? response?.data?.id ?? response?.wallet?.id
+            if (createRuleAfterSave.current && createdId) {
+                navigate(`/split-rules?new=1&destinationType=wallet&destinationId=${createdId}`)
+            }
         },
 
         onError: requestError => {
@@ -221,8 +230,13 @@ export default function WalletForm({
                             setTarget(event.target.value)
                         }
                         placeholder="₦0.00"
+                        aria-describedby="wallet-target-note"
                         className={`${fieldClass} mt-2`}
                     />
+
+                    <span id="wallet-target-note" className="mt-2 block text-xs font-normal text-text-secondary">
+                        A target only tracks progress. It doesn’t lock your money or change how your splits run.
+                    </span>
 
                 </label>
 
@@ -275,13 +289,29 @@ export default function WalletForm({
                     </p>
                 )}
 
-                <Button
-                    type="submit"
-                    isLoading={mutation.isPending}
-                    disabled={categoriesQuery.isPending}
-                >
-                    {wallet ? 'Save Changes' : 'Create Wallet'}
-                </Button>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <Button
+                        type="submit"
+                        variant={wallet ? 'primary' : 'secondary'}
+                        isLoading={mutation.isPending && pendingAction === 'save'}
+                        disabled={categoriesQuery.isPending || mutation.isPending}
+                        onClick={() => { createRuleAfterSave.current = false; setPendingAction('save') }}
+                        className={wallet ? 'sm:col-span-2' : ''}
+                    >
+                        {wallet ? 'Save Changes' : 'Save Wallet'}
+                    </Button>
+
+                    {!wallet && (
+                        <Button
+                            type="submit"
+                            isLoading={mutation.isPending && pendingAction === 'rule'}
+                            disabled={categoriesQuery.isPending || mutation.isPending}
+                            onClick={() => { createRuleAfterSave.current = true; setPendingAction('rule') }}
+                        >
+                            Save and Create Split Rule
+                        </Button>
+                    )}
+                </div>
 
             </form>
 

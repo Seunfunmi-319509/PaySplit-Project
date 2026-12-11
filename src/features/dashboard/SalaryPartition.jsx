@@ -12,6 +12,7 @@ import { ChevronRight } from 'lucide-react'
 import formatMoney from '../../utils/formatMoney'
 
 export default function SalaryPartition({
+    className = '',
     partition,
     currency = 'NGN',
 }) {
@@ -49,7 +50,7 @@ export default function SalaryPartition({
         }]
 
     return (
-        <section className="min-w-0 rounded-[24px] border border-navigation-border bg-[#f7f7f7] p-2 text-charcoal flex flex-col">
+        <section className={`min-w-0 ${className} rounded-[24px] border border-navigation-border bg-[#f7f7f7] p-2 text-charcoal flex flex-col`}>
 
             <div className="flex items-center justify-between px-5 py-3">
 

@@ -1,9 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
+import { CheckCircle2, Circle } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import PasswordInput from '../../components/ui/PasswordInput'
+import { passwordRules, validatePassword } from '../../utils/passwordValidation'
+import { holdPassword, clearPassword } from './pendingPassword'
 import getApiError from '../../utils/getApiError'
 import { signup } from './authService'
 
@@ -13,17 +17,28 @@ export default function SignupPage() {
     const {
         register,
         handleSubmit,
+        control,
+        getValues,
         formState: { errors },
     } = useForm({
         defaultValues: {
             firstName: '',
             lastName: '',
             email: '',
+            password: '',
+            confirmPassword: '',
         },
     })
 
+    const password = useWatch({ control, name: 'password' }) ?? ''
+
     const signupMutation = useMutation({
-        mutationFn: signup,
+        mutationFn: ({ password: newPassword, confirmPassword, ...account }) => {
+            holdPassword(account.email, newPassword, confirmPassword)
+            return signup(account)
+        },
+
+        onError: () => clearPassword(),
 
         onSuccess: (response, variables) => {
             navigate('/verify-email', {
@@ -43,6 +58,8 @@ export default function SignupPage() {
             firstName: data.firstName.trim(),
             lastName: data.lastName.trim(),
             email: data.email.trim(),
+            password: data.password,
+            confirmPassword: data.confirmPassword,
         })
     }
 
@@ -110,6 +127,44 @@ export default function SignupPage() {
                         },
                     })}
                     error={errors.email?.message}
+                />
+
+                <PasswordInput
+                    autoComplete="new-password"
+                    placeholder="Create a password"
+                    {...register('password', {
+                        required: 'Password is required',
+                        validate: validatePassword,
+                    })}
+                    error={errors.password?.message}
+                    aria-describedby="signup-password-rules"
+                />
+
+                <ul id="signup-password-rules" className="grid gap-1" aria-label="Password requirements">
+                    {passwordRules.map(rule => {
+                        const passed = rule.test(password)
+                        return (
+                            <li
+                                key={rule.label}
+                                className={`flex items-center gap-2 text-sm ${passed ? 'text-green-700' : 'text-text-muted'}`}
+                            >
+                                {passed ? <CheckCircle2 size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
+                                {rule.label}
+                                <span className="sr-only">{passed ? ' (met)' : ' (not met)'}</span>
+                            </li>
+                        )
+                    })}
+                </ul>
+
+                <PasswordInput
+                    label="Confirm Password"
+                    autoComplete="new-password"
+                    placeholder="Re-enter your password"
+                    {...register('confirmPassword', {
+                        required: 'Confirm your password',
+                        validate: value => value === getValues('password') || 'Passwords do not match',
+                    })}
+                    error={errors.confirmPassword?.message}
                 />
 
                 {signupMutation.isError && (

@@ -11,6 +11,7 @@ import {
 import {
     House,
     Wallet,
+    CreditCard,
     Users,
     ChartPie,
     History,
@@ -35,15 +36,28 @@ const navigation = [
 const mobileNavigation = [
     { label: 'Home', path: '/dashboard', icon: House },
     { label: 'History', path: '/transactions', icon: History },
-    { label: 'Destination', path: '/wallets', icon: Wallet },
+    { label: 'Destination', path: '/wallets', icon: CreditCard },
     { label: 'Split Rules', path: '/split-rules', icon: ChartPie },
 ]
+
+// Mobile tab roots follow the Figma app frames: no menu bar on Home and
+// History, a plain centred title on Destination and Split Rules.
+const mobileTabTitles = {
+    '/dashboard': null,
+    '/transactions': null,
+    '/wallets': 'Destination',
+    '/beneficiaries': 'Destination',
+    '/split-rules': 'Split Rules',
+}
 
 export default function DashboardLayout() {
     const { user, endSession } = useAuth()
     const menuButton = useRef(null)
     const { pathname } = useLocation()
     const navigate = useNavigate()
+
+    const isTabRoot = pathname in mobileTabTitles
+    const tabTitle = mobileTabTitles[pathname]
 
     const [menuOpen, setMenuOpen] = useState(false)
     const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -65,7 +79,7 @@ export default function DashboardLayout() {
     }
 
     return (
-        <div className="app-shell min-h-dvh bg-page">
+        <div className="app-shell min-h-dvh bg-page" data-tab-root={isTabRoot ? pathname.slice(1) : undefined}>
             <a href="#content" className="skip-link">Skip to content</a>
 
             {/* Desktop sidebar */}
@@ -75,7 +89,7 @@ export default function DashboardLayout() {
 
                 {/* Application header */}
                 <header
-                    className="lg:hidden sticky top-0 z-30 bg-white border-b border-gray-200"
+                    className={`lg:hidden sticky top-0 z-30 bg-white border-b border-gray-200 ${isTabRoot ? 'hidden' : ''}`}
                     onKeyDown={event => {
                         if (menuOpen && event.key === 'Escape') {
                             setMenuOpen(false)
@@ -175,6 +189,12 @@ export default function DashboardLayout() {
                     )}
 
                 </header>
+
+                {tabTitle && (
+                    <div className="m-tab-bar lg:hidden" aria-hidden="true">
+                        {tabTitle}
+                    </div>
+                )}
 
                 {/* Page content */}
                 <main id="content" tabIndex={-1} className="w-full mx-auto px-4 pt-4 sm:px-6 lg:p-0">
