@@ -17,6 +17,7 @@ import {
     Send,
     Upload,
     FileText,
+    SlidersHorizontal,
 } from 'lucide-react'
 
 import {
@@ -57,6 +58,14 @@ function groupByMonth(items) {
         else groups.push({ key, items: [item] })
     }
     return groups
+}
+
+function formatDateTime(value) {
+    if (!value) return '—'
+    const date = new Date(value)
+    const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Africa/Lagos' })
+    const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }).replace(' ', '')
+    return `${day} | ${time}`
 }
 
 function describe(transaction) {
@@ -390,6 +399,17 @@ export default function TransactionsPage() {
 
                             </div>
 
+                            <button
+                                type="button"
+                                aria-controls="history-filters"
+                                aria-expanded={expanded}
+                                onClick={() => setExpanded(!expanded)}
+                                className="flex h-10 items-center gap-2 rounded-xl border border-navigation-border px-3 text-sm"
+                            >
+                                <SlidersHorizontal size={16} aria-hidden="true" />
+                                Filters{advanced ? ' (active)' : ''}
+                            </button>
+
                         </div>
 
                     </header>
@@ -405,7 +425,7 @@ export default function TransactionsPage() {
 
                     <div id="history-filters" className={expanded
                         ? 'm-history-filters flex flex-wrap items-end gap-3 px-4'
-                        : 'hidden lg:flex flex-wrap items-end gap-3 px-4'}>
+                        : 'hidden'}>
 
                         <label className="space-y-1 text-xs lg:hidden">
 
@@ -685,10 +705,7 @@ export default function TransactionsPage() {
 
                                             <td role="cell" data-label="Date" className="whitespace-nowrap px-4 py-4">
 
-                                                {transaction.createdAt
-                                                    ? new Date(transaction.createdAt)
-                                                        .toLocaleString('en-GB')
-                                                    : '—'}
+                                                {formatDateTime(transaction.createdAt)}
 
                                             </td>
 

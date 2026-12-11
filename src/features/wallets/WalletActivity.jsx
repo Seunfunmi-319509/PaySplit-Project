@@ -1,4 +1,5 @@
 import TransactionDetails from '../transactions/TransactionDetails'
+import TransactionStatus from '../transactions/TransactionStatus'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
@@ -10,6 +11,14 @@ import {
 
 import { getWalletActivity } from './walletService'
 import formatMoney from '../../utils/formatMoney'
+
+function formatDateTime(value) {
+    if (!value) return '—'
+    const date = new Date(value)
+    const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Africa/Lagos' })
+    const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }).replace(' ', '')
+    return `${day} | ${time}`
+}
 
 const filters = [
     ['all', 'All'],
@@ -128,6 +137,7 @@ export default function WalletActivity() {
                                 </th>
 
                             ))}
+                                <th role="columnheader" scope="col" className="px-2 py-4"><span className="sr-only">Receipt</span></th>
                         </tr>
 
                     </thead>
@@ -137,7 +147,7 @@ export default function WalletActivity() {
                         {query.isPending ? (
 
                             <tr role="row">
-                                <td role="cell" colSpan={6} className="p-12 text-center">
+                                <td role="cell" colSpan={7} className="p-12 text-center">
                                     Loading activity...
                                 </td>
                             </tr>
@@ -145,7 +155,7 @@ export default function WalletActivity() {
                         ) : query.isError ? (
 
                             <tr role="row">
-                                <td role="cell" colSpan={6} className="p-12 text-center">
+                                <td role="cell" colSpan={7} className="p-12 text-center">
 
                                     <button
                                         type="button"
@@ -161,7 +171,7 @@ export default function WalletActivity() {
                         ) : rows.length === 0 ? (
 
                             <tr role="row">
-                                <td role="cell" colSpan={6} className="p-12 text-center">
+                                <td role="cell" colSpan={7} className="p-12 text-center">
 
                                     <p className="font-medium">
                                         No wallet activity yet
@@ -179,11 +189,7 @@ export default function WalletActivity() {
                             <tr role="row" key={row.id ?? row.reference}>
 
                                 <td role="cell" data-label="Reference" className="px-4 py-4">
-                                    {row.id ? (
-                                        <button className="min-h-10 text-left underline" onClick={() => setReceipt(row.id)}>
-                                            {row.reference ?? 'View transaction'}
-                                        </button>
-                                    ) : row.reference ?? '—'}
+                                    {row.reference ?? '—'}
                                 </td>
 
                                 <td role="cell" data-label="Destination" className="px-4 py-4">
@@ -194,26 +200,39 @@ export default function WalletActivity() {
                                 </td>
 
                                 <td role="cell" data-label="Category" className="px-4 py-4">
-                                    {row.category?.name ??
-                                        row.categoryName ??
-                                        '—'}
+                                    <span className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs">
+                                        {row.category?.name ?? row.categoryName ?? row.type ?? '—'}
+                                    </span>
                                 </td>
 
                                 <td role="cell" data-label="Date" className="px-4 py-4 whitespace-nowrap">
-                                    {row.createdAt
-                                        ? new Date(row.createdAt)
-                                            .toLocaleDateString('en-GB')
-                                        : '—'}
+                                    {formatDateTime(row.createdAt)}
                                 </td>
 
-                                <td role="cell" data-label="Status" className="px-4 py-4 capitalize">
-                                    {row.status ?? '—'}
+                                <td role="cell" data-label="Status" className="px-4 py-4">
+                                    <TransactionStatus status={row.status} />
                                 </td>
 
-                                <td role="cell" data-label="Amount" className="px-4 py-4 font-medium">
+                                <td role="cell" data-label="Amount" className={`px-4 py-4 font-medium whitespace-nowrap ${
+                                    row.direction === 'in' || (row.direction == null && (row.signedAmount ?? row.amount) > 0)
+                                        ? 'text-[#0b7a16]'
+                                        : 'text-[#0876b9]'
+                                }`}>
                                     {formatMoney(
                                         row.signedAmount ?? row.amount
                                     )}
+                                </td>
+
+                                <td role="cell" className="px-2 py-4">
+                                    <button
+                                        type="button"
+                                        disabled={!row.id}
+                                        onClick={() => setReceipt(row.id)}
+                                        className="grid size-9 place-items-center rounded-full hover:bg-gray-100 disabled:opacity-40"
+                                    >
+                                        <ChevronRight size={18} aria-hidden="true" />
+                                        <span className="sr-only">View details and receipt for {row.reference ?? 'this transaction'}</span>
+                                    </button>
                                 </td>
 
                             </tr>
