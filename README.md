@@ -150,3 +150,34 @@ Checked by script:
 - No route overflows horizontally at 320 px.
 
 Automated tools cover part of WCAG. A screen-reader pass with NVDA or VoiceOver is still recommended.
+
+## Figma comparison: all screens
+
+Every frame in the App Design (mobile) and Web App design (desktop) pages was compared against the running app. Where Figma and the PRD disagree, the PRD wins. Where either conflicts with the API contract, the API wins.
+
+**Matched to Figma:** landing page, sign-in and sign-up, mobile Home, History, Destination (lists, wallet and beneficiary details), Split Rules (list, rule details), Profile and its sub-screens, the KYC flow and approval screen, bottom-sheet pop-ups, the setup wizard, and desktop Dashboard, Transactions, Destination, wallet and beneficiary detail pages, Split Rules, KYC, and Profile & Setting.
+
+**Deliberately not built**, with the reason:
+
+| Figma item | Reason |
+| --- | --- |
+| Analytics page | Greyed out in the Figma file. The PRD doesn't require it, and the API has no inflow, success-rate or target-attainment data. |
+| "Link Account" setup step (card or bank linking) | Linking personal bank accounts is excluded from v1 (PRD 6.2). No API endpoint exists. |
+| 2-factor authentication, device management, biometrics, delete account | No API endpoints. Controls that do nothing would mislead users. |
+| Login biometric button, "Switch Account", "Remember for 30 days" | No API support. Sessions are tab-scoped by design. |
+| "Contact support" card | No support contact is defined in the PRD or API. |
+| Draft rule status | The API supports Active and Paused only. |
+
+**Kept from the PRD over Figma:**
+- Password and confirm password on sign-up.
+- Account numbers masked by default.
+- Rule priority, status and value shown in rule lists.
+- Transaction filters (behind a Filters toggle).
+- Verification status shown on every KYC step.
+- "Save and Create Split Rule" wording.
+
+**Kept for WCAG 2.2 AA over Figma:**
+- Navy text on primary-blue buttons.
+- Darker link blue.
+- 24 px tap targets on the pager dots.
+- Underlined inline links.
