@@ -9,9 +9,9 @@ import {
 } from '@tanstack/react-query'
 
 import {
-    CheckCircle2,
     Clock,
     ShieldAlert,
+    Check,
 } from 'lucide-react'
 
 import {
@@ -283,30 +283,46 @@ export default function KycPage() {
 
     if (verification.status === 'approved') {
         return (
-            <KycLayout step={2}>
+            <KycLayout step={2} complete>
 
-                <div className="flex flex-1 flex-col items-center justify-center text-center gap-5">
+                <div className="kyc-done flex flex-1 flex-col items-center text-center gap-5">
 
-                    <CheckCircle2
-                        size={72}
-                        className="text-green-600"
-                    />
+                    <span className="kyc-done-badge" aria-hidden="true">
+                        <Check size={44} strokeWidth={3} />
+                    </span>
 
-                    <h2 className="text-[28px] font-medium">
-                        Verification completed
+                    <h2 className="text-[22px] font-semibold">
+                        Identity Approved
                     </h2>
 
-                    <p className="text-text-secondary">
-                        Your identity verification has been approved.
-                        Continue setting up your salary account.
+                    <p className="max-w-[300px] text-sm text-text-secondary">
+                        Your identity and liveness checks have been approved by the provider.
                     </p>
 
-                    <Link
-                        to="/salary"
-                        className="w-full rounded-xl bg-primary text-primary-dark py-4 text-center font-medium"
-                    >
-                        Continue
-                    </Link>
+                    <ol className="kyc-done-steps">
+                        <li>
+                            <span className="kyc-done-tag">Step 1 · Done</span>
+                            <strong>Profile &amp; Identity Verification</strong>
+                            <span>Biometric liveness</span>
+                        </li>
+                        <li>
+                            <span className="kyc-done-tag">Step 2</span>
+                            <strong>Setup Checklist</strong>
+                            <span>Income, wallets &amp; rules</span>
+                        </li>
+                    </ol>
+
+                    <div className="mt-auto grid w-full gap-3">
+                        <Link to="/dashboard" className="text-sm font-medium text-[#0876b9]">
+                            Skip for now
+                        </Link>
+                        <Link
+                            to="/setup"
+                            className="w-full rounded-xl bg-primary text-primary-dark py-4 text-center font-medium"
+                        >
+                            Continue to Setup Checklist
+                        </Link>
+                    </div>
 
                 </div>
 
@@ -325,7 +341,7 @@ export default function KycPage() {
                         className="text-primary"
                     />
 
-                    <h2 className="text-[28px] font-medium">
+                    <h2 className="kyc-step-title text-[28px] font-medium">
                         Pending review
                     </h2>
 
@@ -403,7 +419,7 @@ export default function KycPage() {
 
                             <div>
 
-                                <h2 className="text-[28px] font-medium">
+                                <h2 className="kyc-step-title text-[28px] font-medium">
                                     Profile Basics
                                 </h2>
 
@@ -515,7 +531,7 @@ export default function KycPage() {
 
                             <div>
 
-                                <h2 className="text-[28px] font-medium">
+                                <h2 className="kyc-step-title text-[28px] font-medium">
                                     Select Verification Region
                                 </h2>
 
@@ -760,7 +776,7 @@ export default function KycPage() {
 
                             <div>
 
-                                <h2 className="text-[28px] font-medium">
+                                <h2 className="kyc-step-title text-[28px] font-medium">
                                     Biometrics Liveness
                                 </h2>
 
