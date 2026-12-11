@@ -97,3 +97,16 @@ Use only assessment-approved test identities and liveness procedures. Never reco
 | 2:20–3:00 | Open split rules. Explain fixed amounts, percentages and allocation limits. If setup is incomplete, show the prerequisite message and describe the intended flow. |
 | 3:00–3:35 | Show transaction search, filters, the statement export control and notifications. Describe receipts only when an actual sandbox record is available. |
 | 3:35–4:00 | Resize to phone width, show bottom navigation and profile settings, then summarise the test results and any remaining sandbox limitations. |
+
+## Figma fidelity pass (assessment-finalisation)
+
+Mobile screens were re-checked against the latest App Design frames:
+
+- **Home** (`6699:10460`): dark hero with avatar, greeting and notification shortcut; latest notification card; swipeable Salary Account / Total in Wallets / Split Allocation / Next Split Run cards with pager; Complete Onboarding banner; Salary Partition before Cash Flow. Recent activity and wallets stay on desktop and are reachable from the History and Destination tabs on mobile, as in the frames.
+- **History** (`6279:7589`): full-width search, All / Wallets / Transfer toggle with Export, month-grouped rows with status badges. Status, direction, date and salary filters remain under "More filters".
+- **Destination** (`6330:11220`) and **Split Rules** (`6334:11769`): plain centred title bar in place of the menu header; centred Wallet / Beneficiary toggle with the create action beneath the cards.
+- Inputs use the Figma `#EDEDED` field border.
+
+Every figure on these screens comes from the API. Nothing is simulated.
+
+**Deliberate deviations from the frames:** text that would fall below WCAG AA contrast keeps a darker shade of the same hue. This affects white text on `#33A7F5` buttons (kept navy `#0F324A`) and `#33A7F5` link text on white (kept `#0876B9`). Inline links stay underlined so they don't rely on colour alone. The login screen's biometric button and "Switch Account" link are not shown because the API has no endpoints for them. The iOS status bar in the frames is supplied by the device.
