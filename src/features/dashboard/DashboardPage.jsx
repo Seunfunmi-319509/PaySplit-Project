@@ -18,6 +18,7 @@ import RecentActivity from './RecentActivity'
 import DashboardWallets from './DashboardWallets'
 import OnboardingBanner from './OnboardingBanner'
 import MobileHome from './MobileHome'
+import RunNowPrompt from './RunNowPrompt'
 
 import Button from '../../components/ui/Button'
 import getApiError from '../../utils/getApiError'
@@ -154,6 +155,8 @@ export default function DashboardPage() {
                 latestNotification={latestNotification?.message}
                 unreadCount={unreadCount}
             />
+
+            <RunNowPrompt data={data} />
 
             {/* Dashboard financial panels */}
             <div className="dashboard-panels mt-5 lg:mt-0 lg:mx-5 rounded-[32px] lg:border lg:border-navigation-border lg:bg-white lg:p-4 space-y-4">

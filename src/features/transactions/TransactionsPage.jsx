@@ -16,6 +16,7 @@ import {
     ReceiptText,
     Send,
     Upload,
+    FileText,
 } from 'lucide-react'
 
 import {
@@ -28,6 +29,7 @@ import TransactionStatus from './TransactionStatus'
 
 import formatMoney from '../../utils/formatMoney'
 import downloadFile from '../../utils/downloadFile'
+import printStatement from '../../utils/printStatement'
 import getApiError from '../../utils/getApiError'
 
 const selectClass =
@@ -113,6 +115,16 @@ export default function TransactionsPage() {
         },
     })
 
+    const pdfMutation = useMutation({
+        mutationFn: async () => {
+            const blob = await exportTransactions(filters)
+            const period = from || to
+                ? `Period: ${from || 'start'} to ${to || 'today'}`
+                : 'All dates'
+            await printStatement(blob, { period })
+        },
+    })
+
     const transactions = Array.isArray(query.data)
         ? query.data
         : query.data?.data ?? []
@@ -177,6 +189,7 @@ export default function TransactionsPage() {
                         </button>
                     </div>
 
+                    <div className="flex items-center justify-between gap-3">
                     <button
                         type="button"
                         className="m-history-more"
@@ -186,10 +199,19 @@ export default function TransactionsPage() {
                     >
                         {expanded ? 'Hide filters' : 'More filters'}{advanced || type === 'salary' ? ' (active)' : ''}
                     </button>
+                    <button
+                        type="button"
+                        className="m-history-more"
+                        disabled={invalidDates || pdfMutation.isPending}
+                        onClick={() => pdfMutation.mutate()}
+                    >
+                        {pdfMutation.isPending ? 'Preparing PDF…' : 'Statement PDF'}
+                    </button>
+                    </div>
                 </div>
 
-                {exportMutation.isError && (
-                    <p role="alert" className="mx-4 mt-3 text-sm text-red-700">{getApiError(exportMutation.error)}</p>
+                {(exportMutation.isError || pdfMutation.isError) && (
+                    <p role="alert" className="mx-4 mt-3 text-sm text-red-700">{getApiError(exportMutation.error ?? pdfMutation.error)}</p>
                 )}
 
                 <div className="m-history-list" aria-live="polite" aria-busy={query.isPending}>
@@ -282,6 +304,7 @@ export default function TransactionsPage() {
 
                 </div>
 
+                <div className="flex flex-wrap gap-3">
                 <button
                     disabled={
                         invalidDates ||
@@ -296,6 +319,17 @@ export default function TransactionsPage() {
                         ? 'Exporting...'
                         : 'Export Statement CSV'}
                 </button>
+
+                <button
+                    type="button"
+                    disabled={invalidDates || pdfMutation.isPending}
+                    onClick={() => pdfMutation.mutate()}
+                    className="flex h-[60px] items-center gap-2 rounded-xl border border-primary-dark px-4 text-sm font-medium text-primary-dark disabled:opacity-50"
+                >
+                    <FileText size={18} aria-hidden="true" />
+                    {pdfMutation.isPending ? 'Preparing PDF…' : 'Statement PDF'}
+                </button>
+                </div>
 
             </header>
 
@@ -479,10 +513,10 @@ export default function TransactionsPage() {
 
                     )}
 
-                    {exportMutation.isError && (
+                    {(exportMutation.isError || pdfMutation.isError) && (
 
                         <p role="alert" className="hidden lg:block px-4 text-sm text-red-700">
-                            {getApiError(exportMutation.error)}
+                            {getApiError(exportMutation.error ?? pdfMutation.error)}
                         </p>
 
                     )}

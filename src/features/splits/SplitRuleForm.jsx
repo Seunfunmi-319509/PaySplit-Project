@@ -32,6 +32,8 @@ const fieldClass =
 
 export default function SplitRuleForm({
     rule,
+    preset,
+    notice,
     rules,
     wallets,
     beneficiaries,
@@ -49,11 +51,11 @@ export default function SplitRuleForm({
     )
 
     const [destinationType, setDestinationType] = useState(
-        rule?.destinationType ?? 'wallet'
+        rule?.destinationType ?? preset?.destinationType ?? 'wallet'
     )
 
     const [destinationId, setDestinationId] = useState(
-        rule ? getRuleDestinationId(rule) ?? '' : ''
+        rule ? getRuleDestinationId(rule) ?? '' : preset?.destinationId ?? ''
     )
 
     const [method, setMethod] = useState(
@@ -340,6 +342,12 @@ export default function SplitRuleForm({
                     onSubmit={handleReview}
                     className="space-y-5"
                 >
+
+                    {notice && (
+                        <p role="status" className="rounded-xl bg-primary-light p-3 text-sm text-primary-dark">
+                            {notice}
+                        </p>
+                    )}
 
                     <div className="grid gap-5 sm:grid-cols-2">
 

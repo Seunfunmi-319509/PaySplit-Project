@@ -14,13 +14,17 @@ import { ArrowLeft } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import VerificationCodeInput from '../../components/ui/VerificationCodeInput'
 import getApiError from '../../utils/getApiError'
+import useAuth from '../../hooks/useAuth'
+import { takePassword } from './pendingPassword'
 
 import {
     verifyEmail,
     resendVerificationCode,
+    setPassword,
 } from './authService'
 
 export default function VerifyEmailPage() {
+    const { establishSession } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
     const email = location.state?.email
@@ -70,8 +74,24 @@ export default function VerifyEmailPage() {
     const verifyMutation = useMutation({
         mutationFn: verifyEmail,
 
-        onSuccess: response => {
+        onSuccess: async response => {
             if (!response.setupToken) return
+
+            // Finish registration with the password entered at sign-up (PRD FR-01).
+            const held = takePassword(email)
+            if (held) {
+                try {
+                    const session = await setPassword(
+                        { password: held.password, confirmPassword: held.confirmPassword },
+                        response.setupToken
+                    )
+                    establishSession(session)
+                    navigate('/dashboard', { replace: true })
+                    return
+                } catch {
+                    // Fall back to the Create Password step, which shows the API's reason.
+                }
+            }
 
             navigate('/create-password', {
                 state: {

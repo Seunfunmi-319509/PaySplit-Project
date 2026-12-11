@@ -1,6 +1,7 @@
 import { canUseFunds, salaryIncome } from '../setup.js'
 import { getIncome } from '../salary/salaryService'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 
 import {
@@ -34,6 +35,7 @@ import { getDashboardSummary } from '../dashboard/dashboardService'
 
 import SplitAllocation from './SplitAllocation'
 import SplitRuleForm from './SplitRuleForm'
+import { getRuleDestinationId } from './splitUtils'
 import SplitHistory from './SplitHistory'
 
 import Modal from '../../components/ui/Modal'
@@ -77,6 +79,8 @@ export default function SplitRulesPage() {
     const [modal, setModal] = useState(null)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { hash } = useLocation()
 
     const rulesQuery = useQuery({
         queryKey: ['split-rules', 'all'],
@@ -105,6 +109,41 @@ export default function SplitRulesPage() {
     const beneficiaries = beneficiariesQuery.data ?? []
 
     const dashboard = dashboardQuery.data
+
+    // Arriving from "Save and Create Split Rule" (PRD FR-09/FR-12/FR-14):
+    // preselect the new destination, or open its existing rule, since each
+    // destination can have only one rule.
+    const requestedType = searchParams.get('destinationType')
+    const requestedId = searchParams.get('destinationId')
+
+    const linkedRule = requestedId
+        ? rules.find(rule =>
+            rule.destinationType === requestedType &&
+            getRuleDestinationId(rule) === requestedId)
+        : null
+
+    const requestedModal =
+        searchParams.get('new') === '1' && requestedId && !rulesQuery.isPending
+            ? linkedRule
+                ? { type: 'edit', rule: linkedRule, notice: 'This destination already has a split rule. Reconfigure it here.' }
+                : { type: 'create', preset: { destinationType: requestedType, destinationId: requestedId } }
+            : null
+
+    const formModal = modal ?? requestedModal
+
+    // Arriving from the dashboard's Run Now prompt.
+    const pageReady = !rulesQuery.isPending && !dashboardQuery.isPending
+    useEffect(() => {
+        if (hash !== '#run-now' || !pageReady) return
+        const section = document.getElementById('run-now')
+        section?.scrollIntoView({ block: 'center' })
+        section?.focus({ preventScroll: true })
+    }, [hash, pageReady])
+
+    function closeForm() {
+        setModal(null)
+        if (requestedModal) setSearchParams({}, { replace: true })
+    }
 
     const incomeQuery = useQuery({
         queryKey: ['income'],
@@ -659,7 +698,7 @@ export default function SplitRulesPage() {
 
                 </section>
 
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-navigation-border p-5">
+                <section id="run-now" tabIndex={-1} className="scroll-mt-24 flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-navigation-border p-5">
 
                     <div>
 
@@ -705,18 +744,20 @@ export default function SplitRulesPage() {
 
             </div>
 
-            {modal &&
-                ['create', 'edit'].includes(modal.type) && (
+            {formModal &&
+                ['create', 'edit'].includes(formModal.type) && (
 
                     <SplitRuleForm
-                        onSaved={() => setMessage(modal.rule ? 'Split rule updated.' : 'Split rule saved.')}
-                        rule={modal.rule}
+                        onSaved={() => setMessage(formModal.rule ? 'Split rule updated.' : 'Split rule saved.')}
+                        rule={formModal.rule}
+                        preset={formModal.preset}
+                        notice={formModal.notice}
                         rules={rules}
                         wallets={wallets}
                         beneficiaries={beneficiaries}
                         salary={salary}
                         canActivate={canActivate}
-                        onClose={() => setModal(null)}
+                        onClose={closeForm}
                     />
 
                 )}

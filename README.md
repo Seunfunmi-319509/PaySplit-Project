@@ -110,3 +110,24 @@ Mobile screens were re-checked against the latest App Design frames:
 Every figure on these screens comes from the API. Nothing is simulated.
 
 **Deliberate deviations from the frames:** text that would fall below WCAG AA contrast keeps a darker shade of the same hue. This affects white text on `#33A7F5` buttons (kept navy `#0F324A`) and `#33A7F5` link text on white (kept `#0876B9`). Inline links stay underlined so they don't rely on colour alone. The login screen's biometric button and "Switch Account" link are not shown because the API has no endpoints for them. The iOS status bar in the frames is supplied by the device.
+
+## PRD compliance pass
+
+Checked against the PRD (v1.2), the Frontend role brief and the Project Scope. Where the PRD and Figma differ, the PRD wins. Where the PRD and the API contract differ, the frontend follows the API, because the API is the only way to fulfil anything. Those cases are listed below.
+
+| Requirement | Status |
+| --- | --- |
+| FR-01 registration with password + confirm | Collected on the sign-up form. The API only accepts a password after email verification (`/auth/password/set` with the setup token), so the password is held in memory only and submitted automatically once the code is verified. After a page reload, the user sets it on the Create Password step. |
+| FR-07 copy and share salary account details | Copy the number, or share name, number and bank through the device share sheet (falls back to copying them). |
+| FR-09 / FR-12 Save, or Save and Create Split Rule | Both actions are on the Wallet and Beneficiary forms. The rule form opens with the new destination preselected, or opens its existing rule for reconfiguration (one rule per destination). |
+| FR-10 / §13 wallet target is informational | Stated under the target field. |
+| FR-21 Run Now from the dashboard | Shown when KYC is approved, the salary account is active, there is a balance and at least one rule is active. It links to the reviewed, confirmed Run Now on Split Rules. |
+| FR-22 / FR-23 CSV and PDF statements | CSV comes from `/transactions/export`. The API has no PDF endpoint, so "Statement PDF" renders that same CSV export as a print-ready statement for the browser to save as PDF. Nothing is recomputed or invented. |
+
+**API constraints that override the PRD:**
+- Rules can only be Active or Paused, so the PRD's Draft rule filter (FR-17) is not offered.
+- Wallets have no description field (FR-09), and the API requires an accent colour.
+- The PRD gives rule priority as 1 to 10, while the API accepts 1 to 100. The form keeps the PRD's 1 to 10.
+- Statements are CSV-only from the API (see the PDF note above).
+
+**Out of scope for this frontend:** the admin portal (FR-29 to FR-33) is a separate app supplied with the assessment. Email delivery, the ledger, idempotency and reconciliation belong to the backend.

@@ -11,6 +11,7 @@ import {
 
 import {
     Copy,
+    Share2,
     Landmark,
     CalendarDays,
     Pencil,
@@ -90,6 +91,29 @@ export default function SalaryPage() {
             setCopyMessage(
                 'Unable to copy. Please copy the number manually.'
             )
+        }
+    }
+
+    // PRD FR-07: share the full details with an employer or payroll team.
+    async function shareAccountDetails() {
+        const details = [
+            `Account name: ${account.accountName ?? '—'}`,
+            `Account number: ${account.accountNumber}`,
+            `Bank: ${account.bankName ?? '—'}`,
+        ].join('\n')
+
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: 'My salary account details', text: details })
+                setCopyMessage('')
+            } else {
+                await navigator.clipboard.writeText(details)
+                setCopyMessage('Account details copied. Paste them into a message to your payroll team.')
+            }
+        } catch (shareError) {
+            if (shareError?.name !== 'AbortError') {
+                setCopyMessage('Unable to share. Please copy the details manually.')
+            }
         }
     }
 
@@ -231,8 +255,22 @@ export default function SalaryPage() {
                                             type="button"
                                             onClick={copyAccountNumber}
                                             aria-label="Copy account number"
+                                            className="grid size-10 place-items-center rounded-full"
                                         >
-                                            <Copy size={18} />
+                                            <Copy size={18} aria-hidden="true" />
+                                        </button>
+
+                                    )}
+
+                                    {account.accountNumber && (
+
+                                        <button
+                                            type="button"
+                                            onClick={shareAccountDetails}
+                                            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-3 text-sm"
+                                        >
+                                            <Share2 size={16} aria-hidden="true" />
+                                            Share details
                                         </button>
 
                                     )}

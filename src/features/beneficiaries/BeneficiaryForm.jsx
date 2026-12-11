@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useState, useRef } from 'react'
 
 import {
     useQuery,
@@ -30,6 +31,9 @@ export default function BeneficiaryForm({
     onSaved,
 }) {
     const queryClient = useQueryClient()
+    const navigate = useNavigate()
+    const createRuleAfterSave = useRef(false)
+    const [pendingAction, setPendingAction] = useState('save')
 
     const [bankCode, setBankCode] = useState('')
     const [accountNumber, setAccountNumber] = useState('')
@@ -100,7 +104,7 @@ export default function BeneficiaryForm({
                 ? updateBeneficiary(beneficiary.id, data)
                 : createBeneficiary(data),
 
-        onSuccess: async () => {
+        onSuccess: async response => {
             await Promise.all([
                 queryClient.invalidateQueries({
                     queryKey: ['beneficiaries'],
@@ -118,6 +122,11 @@ export default function BeneficiaryForm({
 
             onSaved?.()
             onClose()
+
+            const createdId = response?.id ?? response?.data?.id ?? response?.beneficiary?.id
+            if (createRuleAfterSave.current && createdId) {
+                navigate(`/split-rules?new=1&destinationType=beneficiary&destinationId=${createdId}`)
+            }
         },
 
         onError: requestError => {
@@ -389,18 +398,33 @@ export default function BeneficiaryForm({
                     </p>
                 )}
 
-                <Button
-                    type="submit"
-                    isLoading={saveMutation.isPending}
-                    disabled={
-                        (!beneficiary && !accountVerified) ||
-                        resolveMutation.isPending
-                    }
-                >
-                    {beneficiary
-                        ? 'Save Changes'
-                        : 'Add Beneficiary'}
-                </Button>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <Button
+                        type="submit"
+                        variant={beneficiary ? 'primary' : 'secondary'}
+                        isLoading={saveMutation.isPending && pendingAction === 'save'}
+                        disabled={
+                            (!beneficiary && !accountVerified) ||
+                            resolveMutation.isPending ||
+                            saveMutation.isPending
+                        }
+                        onClick={() => { createRuleAfterSave.current = false; setPendingAction('save') }}
+                        className={beneficiary ? 'sm:col-span-2' : ''}
+                    >
+                        {beneficiary ? 'Save Changes' : 'Save Beneficiary'}
+                    </Button>
+
+                    {!beneficiary && (
+                        <Button
+                            type="submit"
+                            isLoading={saveMutation.isPending && pendingAction === 'rule'}
+                            disabled={!accountVerified || resolveMutation.isPending || saveMutation.isPending}
+                            onClick={() => { createRuleAfterSave.current = true; setPendingAction('rule') }}
+                        >
+                            Save and Create Split Rule
+                        </Button>
+                    )}
+                </div>
 
             </form>
 
