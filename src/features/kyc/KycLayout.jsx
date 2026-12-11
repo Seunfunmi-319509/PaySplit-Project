@@ -4,6 +4,8 @@ import {
     CheckCircle2,
     ChevronLeft,
     ChevronRight,
+    ArrowLeft,
+    Check,
 } from 'lucide-react'
 
 import illustration from '../../assets/figma/kyc-illustration.png'
@@ -18,11 +20,43 @@ export default function KycLayout({
     step,
     onPrevious,
     children,
+    complete = false,
 }) {
     return (
-        <section className="min-h-[calc(100dvh-63px)] bg-[#fbfdff] text-charcoal lg:pb-5">
+        <section className="kyc-flow min-h-[calc(100dvh-63px)] bg-[#fbfdff] text-charcoal lg:pb-5">
 
-            <header className="py-5 lg:px-9">
+            {/* Mobile, Figma App Design / Profile KYC (6146:3131) */}
+            <div className="kyc-m-bar lg:hidden">
+                {onPrevious ? (
+                    <button type="button" className="settings-m-back" onClick={onPrevious} aria-label="Previous step">
+                        <ArrowLeft size={20} aria-hidden="true" />
+                    </button>
+                ) : (
+                    <Link to="/dashboard" className="settings-m-back" aria-label="Back to home">
+                        <ArrowLeft size={20} aria-hidden="true" />
+                    </Link>
+                )}
+                {!complete && <p className="kyc-m-title" aria-hidden="true">Profile Verification</p>}
+            </div>
+
+            {!complete && (
+                <ol className="kyc-m-steps lg:hidden" aria-label={`Step ${step + 1} of 3`}>
+                    {steps.map((label, index) => (
+                        <li
+                            key={label}
+                            aria-current={index === step ? 'step' : undefined}
+                            className={index <= step ? 'is-done' : ''}
+                        >
+                            <span className="kyc-m-dot" aria-hidden="true">
+                                {index <= step && <Check size={12} strokeWidth={3} />}
+                            </span>
+                            <span className="sr-only">{label}{index < step ? ' (completed)' : index === step ? ' (current)' : ''}</span>
+                        </li>
+                    ))}
+                </ol>
+            )}
+
+            <header className="hidden lg:block py-5 lg:px-9">
 
                 <h1 className="font-display text-2xl leading-8">
                     Complete KYC
@@ -118,7 +152,7 @@ export default function KycLayout({
                     {/* Form panel */}
                     <div className="min-w-0 rounded-[24px] lg:border lg:border-navigation-border lg:bg-[#f9f9f9] p-2">
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 px-3 lg:px-5 pt-3 pb-4">
+                        <div className="hidden lg:flex flex-wrap items-center justify-between gap-2 px-3 lg:px-5 pt-3 pb-4">
 
                             <button
                                 type="button"
@@ -141,7 +175,7 @@ export default function KycLayout({
                         </div>
 
                         {/* Mobile progress indicator */}
-                        <div className="lg:hidden px-4 pb-5">
+                        <div className="hidden">
 
                             <p className="text-sm text-text-secondary">
                                 Step {step + 1} of 3
@@ -166,7 +200,7 @@ export default function KycLayout({
 
                         </div>
 
-                        <div className="min-h-[500px] lg:min-h-[690px] flex flex-col rounded-[20px] border border-navigation-border bg-white p-3 min-[380px]:p-5 lg:p-[clamp(30px,4.86vw,70px)]">
+                        <div className="kyc-card min-h-[500px] lg:min-h-[690px] flex flex-col rounded-[20px] border border-navigation-border bg-white p-3 min-[380px]:p-5 lg:p-[clamp(30px,4.86vw,70px)]">
 
                             {children}
 

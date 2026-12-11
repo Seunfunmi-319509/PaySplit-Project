@@ -49,7 +49,11 @@ const mobileTabTitles = {
     '/beneficiaries': 'Destination',
     '/split-rules': 'Split Rules',
     '/settings': null,
+    '/kyc': null,
 }
+
+// Focused flows hide the bottom tab bar on mobile, as in the Figma KYC frames.
+const focusedRoutes = ['/kyc']
 
 export default function DashboardLayout() {
     const { user, endSession } = useAuth()
@@ -207,7 +211,7 @@ export default function DashboardLayout() {
             {/* Mobile bottom navigation */}
             <nav
                 aria-label="Bottom navigation"
-                className="mobile-dock lg:hidden"
+                className={`mobile-dock lg:hidden ${focusedRoutes.includes(pathname) ? 'is-hidden' : ''}`}
             >
                 {mobileNavigation.map(item => {
                     const Icon = item.icon
