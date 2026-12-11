@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 
 import {
     Link,
@@ -36,6 +36,7 @@ export default function DestinationsPage() {
         location.pathname === '/wallets'
 
     const [saved, setSaved] = useState(null)
+    const detailsTrigger = useRef(null)
     const [modal, setModal] = useState(null)
     const [search, setSearch] = useState('')
     const [status, setStatus] = useState('all')
@@ -90,7 +91,13 @@ export default function DestinationsPage() {
         })
     }
 
+    function closeDetails() {
+        closeModal()
+        requestAnimationFrame(() => detailsTrigger.current?.focus?.())
+    }
+
     function openDetails(item) {
+        detailsTrigger.current = document.activeElement
         setModal({
             action: 'details',
             type,
@@ -139,7 +146,24 @@ export default function DestinationsPage() {
                 </div>
             )}
 
-            <div className="dest-card rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5 space-y-4">
+            {modal?.action === 'details' && (
+
+                <DestinationDetails
+                    id={modal.id}
+                    type={modal.type}
+                    onClose={closeDetails}
+                    onEdit={item =>
+                        setModal({
+                            action: 'edit',
+                            type: modal.type,
+                            item,
+                        })
+                    }
+                />
+
+            )}
+
+            <div hidden={modal?.action === 'details'} className="dest-card rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5 space-y-4">
 
                 <header className="dest-head flex flex-wrap items-center justify-between gap-3 lg:px-4">
 
@@ -454,22 +478,6 @@ export default function DestinationsPage() {
 
             </div>
 
-            {modal?.action === 'details' && (
-
-                <DestinationDetails
-                    id={modal.id}
-                    type={modal.type}
-                    onClose={closeModal}
-                    onEdit={item =>
-                        setModal({
-                            action: 'edit',
-                            type: modal.type,
-                            item,
-                        })
-                    }
-                />
-
-            )}
 
             {modal &&
                 ['create', 'edit'].includes(modal.action) &&
