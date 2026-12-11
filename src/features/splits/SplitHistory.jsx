@@ -1,3 +1,5 @@
+import { runBreakdown } from '../setup.js'
+import TransactionDetails from '../transactions/TransactionDetails'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
@@ -15,6 +17,7 @@ import formatMoney from '../../utils/formatMoney'
 import getApiError from '../../utils/getApiError'
 
 export default function SplitHistory() {
+    const [receipt, setReceipt] = useState(null)
     const [selectedId, setSelectedId] = useState(null)
     const [page, setPage] = useState(1)
 
@@ -34,23 +37,18 @@ export default function SplitHistory() {
 
     const runs = extractList(historyQuery.data)
 
-    const detail =
-        detailQuery.data?.splitRun ??
-        detailQuery.data?.data ??
-        detailQuery.data
-
-    const allocations =
-        detail?.allocations ??
-        detail?.items ??
-        detail?.results ??
-        []
+    const { detail, allocations, transactions, skipped } = runBreakdown(detailQuery.data)
 
     return (
         <section className="rounded-[24px] border border-navigation-border bg-[#f9f9f9] p-2">
 
-            <h2 className="px-4 py-3 text-lg">
-                Split Execution History
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4">
+                <h2 className="py-3 text-lg">Split Execution History</h2>
+                <button className="min-h-11 text-sm underline" disabled={historyQuery.isFetching}
+                    onClick={() => historyQuery.refetch()}>
+                    {historyQuery.isFetching ? 'Refreshing…' : 'Refresh history'}
+                </button>
+            </div>
 
             <div className="ledger-wrap overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
                 <table role="table" className="ledger ledger-600 w-full min-w-[600px] text-left text-sm">
@@ -195,7 +193,8 @@ export default function SplitHistory() {
 
             </div>
 
-            {selectedId && (
+            {receipt && <TransactionDetails id={receipt} onClose={() => setReceipt(null)} />}
+            {selectedId && !receipt && (
 
                 <Modal
                     title="Split Execution Details"
@@ -227,7 +226,11 @@ export default function SplitHistory() {
                             <div className="space-y-3 rounded-xl bg-primary-light p-4 text-sm">
 
                                 {[
+                                    ['Reference', detail?.reference],
+                                    ['Execution date', detail?.createdAt && new Date(detail.createdAt).toLocaleString('en-NG')],
                                     ['Status', detail?.status],
+                                    ['Wallets', formatMoney(detail?.totalToWallets ?? detail?.toWallets)],
+                                    ['Beneficiaries', formatMoney(detail?.totalToBeneficiaries ?? detail?.toBeneficiaries)],
                                     [
                                         'Salary amount',
                                         formatMoney(
@@ -268,7 +271,23 @@ export default function SplitHistory() {
                                 Allocation Breakdown
                             </h3>
 
-                            {allocations.length === 0 ? (
+                            {transactions.map((tx, index) => (
+                                <article key={tx.id ?? index} className="space-y-2 rounded-xl border border-gray-200 p-4 text-sm">
+                                    <p className="font-semibold">{tx.ruleName ?? tx.splitRule?.name ?? tx.description ?? tx.reference}</p>
+                                    <p>{tx.destinationName ?? tx.destination?.name}</p>
+                                    {tx.priority != null && <p>Priority {tx.priority}</p>}
+                                    <p>{formatMoney(tx.amount ?? tx.signedAmount)} · {tx.status ?? 'Status unavailable'}</p>
+                                    {tx.failureReason && <p>{tx.failureReason}</p>}
+                                    {tx.id && <button className="min-h-10 underline" onClick={() => setReceipt(tx.id)}>View transaction</button>}
+                                </article>
+                            ))}
+                            {skipped.length > 0 && <h3 className="font-semibold">Skipped rules</h3>}
+                            {skipped.map((rule, index) => (
+                                <p key={rule.id ?? index} className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+                                    {rule.ruleName ?? rule.name ?? rule.destinationName ?? 'Rule'} — {rule.skipReason ?? rule.reason ?? 'No reason provided'}
+                                </p>
+                            ))}
+                            {!transactions.length && !skipped.length && !allocations.length ? (
 
                                 <p className="text-sm text-text-secondary">
                                     No allocation breakdown returned.
@@ -288,6 +307,8 @@ export default function SplitHistory() {
                                     </p>
 
                                     <p>
+                                        {item.priority != null && <span className="block">Priority {item.priority}</span>}
+                                        {item.ruleName && item.destinationName && <span className="block">{item.destinationName}</span>}
                                         Requested: {
                                             formatMoney(item.requestedAmount)
                                         }
@@ -306,6 +327,9 @@ export default function SplitHistory() {
                                         Status: {item.status}
                                     </p>
 
+                                    {item.transactionId && (
+                                        <button className="min-h-10 underline" onClick={() => setReceipt(item.transactionId)}>View transaction</button>
+                                    )}
                                     {item.skipReason && (
 
                                         <p className="text-amber-800">

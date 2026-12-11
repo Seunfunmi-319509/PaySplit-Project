@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 
-import { getDashboardSummary } from './dashboardService'
+import { getDashboardSummary, getSetupProgress } from './dashboardService'
 import SetupChecklist from './SetupChecklist'
 import Button from '../../components/ui/Button'
 
@@ -10,6 +10,12 @@ export default function SetupPage() {
     const query = useQuery({
         queryKey: ['dashboard', 'summary'],
         queryFn: getDashboardSummary,
+    })
+
+    const setup = useQuery({
+        queryKey: ['setup', 'progress'],
+        queryFn: getSetupProgress,
+        refetchOnMount: 'always',
     })
 
     if (query.isPending) {
@@ -34,6 +40,16 @@ export default function SetupPage() {
         )
     }
 
+    const base = query.data.onboarding
+    const progress = setup.data?.onboarding ?? setup.data?.data ?? setup.data
+    const checklist = progress?.setupChecklist ?? progress?.checklist ?? progress
+    const onboarding = {
+        ...base,
+        setupChecklist: checklist?.salaryDateSet != null
+            ? { ...base?.setupChecklist, ...checklist }
+            : base?.setupChecklist,
+    }
+
     return (
         <section className="max-w-3xl mx-auto p-5 lg:py-10 space-y-6">
 
@@ -49,8 +65,14 @@ export default function SetupPage() {
                 Complete your setup
             </h1>
 
+            {setup.isError && (
+                <p role="alert" className="text-sm text-amber-900">
+                    Showing dashboard progress.{' '}
+                    <button className="underline" onClick={() => setup.refetch()}>Retry checklist</button>
+                </p>
+            )}
             <SetupChecklist
-                onboarding={query.data.onboarding}
+                onboarding={onboarding}
             />
 
         </section>

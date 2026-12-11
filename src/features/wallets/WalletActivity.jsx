@@ -1,3 +1,4 @@
+import TransactionDetails from '../transactions/TransactionDetails'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
@@ -17,6 +18,7 @@ const filters = [
 ]
 
 export default function WalletActivity() {
+    const [receipt, setReceipt] = useState(null)
     const [search, setSearch] = useState('')
     const [direction, setDirection] = useState('all')
     const [page, setPage] = useState(1)
@@ -177,7 +179,11 @@ export default function WalletActivity() {
                             <tr role="row" key={row.id ?? row.reference}>
 
                                 <td role="cell" data-label="Reference" className="px-4 py-4">
-                                    {row.reference ?? '—'}
+                                    {row.id ? (
+                                        <button className="min-h-10 text-left underline" onClick={() => setReceipt(row.id)}>
+                                            {row.reference ?? 'View transaction'}
+                                        </button>
+                                    ) : row.reference ?? '—'}
                                 </td>
 
                                 <td role="cell" data-label="Destination" className="px-4 py-4">
@@ -258,6 +264,7 @@ export default function WalletActivity() {
 
             </footer>
 
+            {receipt && <TransactionDetails id={receipt} onClose={() => setReceipt(null)} />}
         </section>
     )
 }

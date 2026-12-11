@@ -35,7 +35,10 @@ export default function DestinationsPage() {
     const isWallet =
         location.pathname === '/wallets'
 
+    const [saved, setSaved] = useState(null)
     const [modal, setModal] = useState(null)
+    const [search, setSearch] = useState('')
+    const [status, setStatus] = useState('all')
     const [beneficiaryPage, setBeneficiaryPage] = useState(1)
 
     const walletsQuery = useQuery({
@@ -47,11 +50,13 @@ export default function DestinationsPage() {
     const beneficiariesQuery = useQuery({
         queryKey: [
             'beneficiaries',
-            beneficiaryPage,
+            beneficiaryPage, search.trim(), status,
         ],
 
         queryFn: () =>
             getBeneficiaries({
+                ...(search.trim() && { search: search.trim() }),
+                ...(status !== 'all' && { status }),
                 page: beneficiaryPage,
                 limit: 10,
             }),
@@ -78,6 +83,7 @@ export default function DestinationsPage() {
     const EmptyIcon = isWallet ? Wallet : Users
 
     function openCreate() {
+        setSaved(null)
         setModal({
             action: 'create',
             type,
@@ -123,6 +129,15 @@ export default function DestinationsPage() {
                 </div>
 
             </header>
+            {saved?.type === type && (
+                <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary-light p-4 text-sm text-primary-dark lg:mx-5">
+                    <span>{isWallet ? 'Wallet' : 'Beneficiary'} {saved.edit ? 'updated' : 'created'} successfully.</span>
+                    <Link className="font-semibold underline" to={isWallet ? '/beneficiaries' : '/split-rules'}>
+                        {isWallet ? 'Manage beneficiaries' : 'Configure split rules'}
+                    </Link>
+                    <Link className="underline" to="/setup">Review setup</Link>
+                </div>
+            )}
 
             <div className="rounded-[32px] border border-navigation-border bg-white p-4 lg:mx-5 space-y-4">
 
@@ -167,6 +182,23 @@ export default function DestinationsPage() {
 
                 </header>
 
+                {!isWallet && (
+                    <div className="flex flex-wrap gap-3">
+                        <input
+                            aria-label="Search beneficiaries" type="search"
+                            className="min-h-11 flex-1 rounded-xl border border-gray-300 px-3 text-sm"
+                            placeholder="Search beneficiaries" value={search}
+                            onChange={event => { setSearch(event.target.value); setBeneficiaryPage(1) }}
+                        />
+                        <select aria-label="Beneficiary status" value={status}
+                            className="min-h-11 rounded-xl border border-gray-300 bg-white px-3 text-sm"
+                            onChange={event => { setStatus(event.target.value); setBeneficiaryPage(1) }}>
+                            <option value="all">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="paused">Paused</option>
+                        </select>
+                    </div>
+                )}
                 {query.isPending ? (
 
                     <div
@@ -201,6 +233,15 @@ export default function DestinationsPage() {
 
                     </div>
 
+                ) : !isWallet && items.length === 0 && (search.trim() || status !== 'all' || beneficiaryPage > 1) ? (
+                    <div role="status" className="py-10 text-center">
+                        <p>No beneficiaries match this selection.</p>
+                        <button className="min-h-11 underline" onClick={() => {
+                            setSearch('')
+                            setStatus('all')
+                            setBeneficiaryPage(1)
+                        }}>Show all beneficiaries</button>
+                    </div>
                 ) : items.length === 0 ? (
 
                     <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-[20px] border border-dashed border-gray-200 p-6 text-center">
@@ -416,6 +457,7 @@ export default function DestinationsPage() {
 
                     <WalletForm
                         wallet={modal.item}
+                        onSaved={() => setSaved({ type, edit: Boolean(modal.item) })}
                         onClose={closeModal}
                     />
 
@@ -427,6 +469,7 @@ export default function DestinationsPage() {
 
                     <BeneficiaryForm
                         beneficiary={modal.item}
+                        onSaved={() => setSaved({ type, edit: Boolean(modal.item) })}
                         onClose={closeModal}
                     />
 

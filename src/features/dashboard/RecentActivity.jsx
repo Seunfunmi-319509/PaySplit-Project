@@ -1,3 +1,4 @@
+import TransactionDetails from '../transactions/TransactionDetails'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -21,6 +22,7 @@ const statusStyles = {
 }
 
 export default function RecentActivity() {
+    const [receipt, setReceipt] = useState(null)
     const [activeTab, setActiveTab] = useState('all')
     const [search, setSearch] = useState('')
     const [searchTerm, setSearchTerm] = useState('')
@@ -213,7 +215,12 @@ export default function RecentActivity() {
                                 >
 
                                     <td role="cell" data-label="Destination / Rule" className="py-4">
-                                        {transaction.description ?? 'Transaction'}
+                                        {transaction.id ? (
+                                            <button className="min-h-10 text-left text-primary-dark underline"
+                                                onClick={() => setReceipt(transaction.id)}>
+                                                {transaction.description ?? transaction.reference ?? 'View transaction'}
+                                            </button>
+                                        ) : transaction.description ?? 'Transaction'}
                                     </td>
 
                                     <td role="cell" data-label="Category" className="py-4 capitalize">
@@ -277,6 +284,7 @@ export default function RecentActivity() {
 
             )}
 
+            {receipt && <TransactionDetails id={receipt} onClose={() => setReceipt(null)} />}
         </section>
     )
 }

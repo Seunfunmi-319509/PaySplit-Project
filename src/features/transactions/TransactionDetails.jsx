@@ -30,6 +30,8 @@ export default function TransactionDetails({
     )
 
     const fields = [
+        ['Split rule', transaction?.splitRule?.name ?? transaction?.ruleName ?? transaction?.splitRuleId],
+        ['Split execution', transaction?.splitRun?.reference ?? transaction?.splitRunId],
         [
             'Transaction reference',
             transaction?.reference,
@@ -76,7 +78,7 @@ export default function TransactionDetails({
 
     return (
         <Modal
-            title="Transaction Details"
+            title={successful ? "Transaction receipt" : "Transaction details"}
             onClose={onClose}
         >
             {query.isPending ? (
@@ -145,6 +147,12 @@ export default function TransactionDetails({
 
                     </div>
 
+                    {!successful && (
+                        <button type="button" disabled={query.isFetching}
+                            onClick={() => query.refetch()} className="min-h-11 text-sm underline">
+                            {query.isFetching ? 'Refreshing…' : 'Refresh transaction status'}
+                        </button>
+                    )}
                     {transaction?.failureReason && (
 
                         <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
@@ -160,7 +168,7 @@ export default function TransactionDetails({
                             onClick={() => window.print()}
                         >
                             <Printer size={18} />
-                            Print Transaction Record
+                            Print / Save as PDF
                         </Button>
 
                     )}

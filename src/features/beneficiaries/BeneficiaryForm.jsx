@@ -27,6 +27,7 @@ const fieldClass =
 export default function BeneficiaryForm({
     beneficiary,
     onClose,
+    onSaved,
 }) {
     const queryClient = useQueryClient()
 
@@ -115,6 +116,7 @@ export default function BeneficiaryForm({
                 }),
             ])
 
+            onSaved?.()
             onClose()
         },
 
