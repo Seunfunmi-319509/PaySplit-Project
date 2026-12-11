@@ -242,3 +242,61 @@
     .m-home + .dashboard-panels { margin-top: 20px; }
     .m-home ~ .dashboard-panels > div:first-child { gap: 20px; }
 }
+
+/* Mobile tab roots and History — Figma App Design (6279:7589, 6330:11220, 6334:11769) */
+@media (max-width: 1023px) {
+    .m-tab-bar {
+        position: sticky; top: 0; z-index: 30;
+        padding: 18px 16px 14px; background: white; text-align: center;
+        font: 500 16px/24px Inter, sans-serif; color: #171918;
+    }
+    .app-shell[data-tab-root="wallets"] #content > section > header h1,
+    .app-shell[data-tab-root="beneficiaries"] #content > section > header h1,
+    .app-shell[data-tab-root="split-rules"] #content > section > header h1 {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    .m-history { margin: -16px -16px 0; }
+    .m-history-top { display: grid; gap: 14px; padding: 24px 18px 18px; background: white; }
+    .m-history-search {
+        display: flex; align-items: center; gap: 12px; height: 40px; padding-inline: 14px;
+        border: 1px solid #e4e4e4; border-radius: 12px; color: #60635f;
+    }
+    .m-history-search input { flex: 1; min-width: 0; background: transparent; font: 400 14px/20px Inter, sans-serif; color: #171918; }
+    .m-history-search input::placeholder { color: #60635f; }
+    .m-history-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .m-history-tabs {
+        display: flex; height: 40px; padding: 2px;
+        border: 1px solid #e4e4e4; border-radius: 12px; background: #e4e4e445;
+    }
+    .m-history-tabs button { padding: 0 8px; border-radius: 10px; font: 400 14px/normal Inter, sans-serif; color: black; }
+    .m-history-tabs [aria-pressed="true"] { background: white; }
+    .m-history-export {
+        display: inline-flex; align-items: center; gap: 8px; height: 38px; padding-inline: 16px;
+        border-radius: 12px; background: #33a7f5; color: #0f324a; font: 400 14px/1.3 Inter, sans-serif;
+    }
+    .m-history-export:disabled { opacity: .5; }
+    .m-history-more { justify-self: start; min-height: 32px; font: 500 13px/20px Inter, sans-serif; color: #0876b9; }
+    .m-history-filters { padding: 12px 18px; background: white; border-top: 1px solid #f0f0f0; }
+    .m-history-list { display: grid; gap: 16px; padding-top: 21px; }
+    .m-history-group { padding: 0 16px 4px; background: white; }
+    .m-history-group:first-child { padding-top: 12px; }
+    .m-history-group h2 {
+        display: flex; align-items: center; gap: 12px; padding-block: 4px 12px;
+        font: 500 14px/normal Inter, sans-serif; color: #171918;
+    }
+    .m-history-group h2::after { content: ""; flex: 1; height: 1px; background: #e4e4e4; }
+    .m-history-group ul { display: grid; gap: 12px; padding-bottom: 12px; }
+    .m-history-group li button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+    .m-history-logo { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 3px; color: white; background: #0f9523; }
+    .m-history-logo.is-wallet { background: #171918; }
+    .m-history-logo.is-in { background: #c659480d; color: #c65948; }
+    .m-history-name { display: grid; gap: 4px; flex: 1; min-width: 0; font: 400 14px/normal Inter, sans-serif; color: #171918; }
+    .m-history-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .m-history-name > span + span { font-size: 12px; color: #6b6b6b; }
+    .m-history-amount { display: grid; justify-items: end; gap: 2px; font: 500 14px/normal Inter, sans-serif; }
+    .m-history-amount > span:last-child { padding: 2px 6px; font-size: 12px; font-weight: 500; }
+    .m-history-empty { margin: 0 16px; padding: 48px 16px; border-radius: 16px; background: white; text-align: center; font-size: 14px; color: #475467; }
+    .m-history-pager { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px; font-size: 13px; color: #475467; }
+    .m-history-pager button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: white; }
+    .m-history-pager button:disabled { opacity: .35; }
+}
