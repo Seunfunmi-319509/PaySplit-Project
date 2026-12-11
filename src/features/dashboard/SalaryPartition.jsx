@@ -18,7 +18,7 @@ export default function SalaryPartition({
     const wallets = partition?.toWallets ?? 0
     const beneficiaries = partition?.toBeneficiaries ?? 0
     const remaining = partition?.remaining ?? 0
-    const remainingPercent = partition?.remainingPercent ?? 0
+    const remainingPercent = partition?.remainingPercent
 
     const total = wallets + beneficiaries + remaining
 
@@ -132,8 +132,8 @@ export default function SalaryPartition({
                             </p>
 
                             <p className="mt-2 text-xs text-green-700">
-                                {partition?.baselineSalary == null
-                                    ? '—% Left'
+                                {partition?.baselineSalary == null || remainingPercent == null
+                                    ? 'Percentage unavailable'
                                     : `${remainingPercent}% Left`}
                             </p>
 
