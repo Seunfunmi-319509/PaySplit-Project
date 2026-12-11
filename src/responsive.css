@@ -406,3 +406,13 @@
     .ben-list-m-status { padding: 2px 8px; border-radius: 20px; background: #f2f2f2; color: #555653; font: 500 12px/1.4 Inter, sans-serif; text-transform: capitalize; }
     .ben-list-m-status.is-on { background: #eef5f0; color: #3f7a4b; }
 }
+
+/* Rule details — Figma App Design / Salary Rules - Details (6501:16077) */
+.rule-detail-card { display: grid; gap: 12px; padding: 12px; border-radius: 12px; background: white; border: 1px solid #ededed; }
+.rule-detail-method { justify-self: start; padding: 4px 10px; border: 1px solid #e4e4e4; border-radius: 8px; font: 400 14px/normal Inter, sans-serif; }
+.rule-detail-amount { font: 700 28px/normal Arimo, sans-serif; color: #171918; overflow-wrap: anywhere; }
+.rule-detail-chip { padding: 3px 8px; border-radius: 20px; background: #eef5f0; color: #3f7a4b; font: 500 12px/1.4 Inter, sans-serif; }
+.rule-detail-facts { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid #ededed; }
+.rule-detail-facts div { display: flex; justify-content: space-between; gap: 12px; font: 400 14px/normal Inter, sans-serif; }
+.rule-detail-facts dt { color: #6b6b6b; }
+.rule-detail-facts dd { color: #171918; text-align: right; overflow-wrap: anywhere; }
