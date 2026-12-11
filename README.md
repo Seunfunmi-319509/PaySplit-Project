@@ -1,16 +1,68 @@
-# React + Vite
+# PaySplit — Frontend Engineering Assessment
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+PaySplit is a salary allocation application that lets users configure fixed and percentage-based rules for wallets and beneficiaries. This repository contains the frontend; authentication, KYC, account provisioning and financial execution are handled by the supplied backend.
 
-Currently, two official plugins are available:
+[Live application](https://pay-split-project-rose.vercel.app/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Local setup
 
-## React Compiler
+Use Node.js compatible with Vite 8 (Node 22.12+ recommended) and npm.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+git clone https://github.com/Seunfunmi-319509/PaySplit-Project.git
+cd PaySplit-Project
+npm ci
+```
 
-## Expanding the ESLint configuration
+Copy `.env.example` to `.env` and configure:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```dotenv
+VITE_API_BASE_URL=https://paysplit-be-dev-14573850302.europe-west1.run.app/api/v1
+```
+
+```sh
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
+
+On Windows PowerShell, use `npm.cmd` if execution policy blocks npm.ps1. Vercel builds the Vite app into `dist`; SPA rewrites support direct route navigation.
+
+## Implementation
+
+- Email registration, verification, password setup, sign-in and recovery.
+- Protected dashboard, KYC and income setup.
+- Wallets, beneficiaries, split rules and split-run history.
+- Transactions, CSV export, profile, security and notification preferences.
+
+The UI uses API-provided account and transaction states rather than simulating successful financial transfers. Monetary amounts are converted to integer minor units at the API boundary. Rule validation checks allocation limits; the backend remains authoritative.
+
+## Tool choices
+
+| Tool | Rationale |
+| --- | --- |
+| React and JavaScript | Component reuse and familiar language for a time-constrained frontend assessment. |
+| Vite | Fast development feedback and production bundling. |
+| Tailwind CSS | Responsive styling and shared design tokens alongside custom CSS for Figma-specific layouts. |
+| React Router | Public and protected navigation, including direct URLs. |
+| Axios | Central API configuration, request timeouts and authentication interceptors. |
+| TanStack Query | Server-state caching, loading/error states and mutation invalidation. |
+| React Hook Form | Form state and validation with limited rerendering. |
+| Recharts | Data-driven salary allocation and cash-flow charts. |
+| Lucide | Consistent interface icons where supplied design assets are not used. |
+| Figma | Design reference for mobile and desktop layouts. |
+| GitHub and Vercel | Version control, review and hosted frontend deployment. |
+| ESLint | Static checks for JavaScript and React issues. |
+
+TypeScript and a separate global state library were deferred to keep the assessment scope manageable. Server state is managed with TanStack Query and session state with React context.
+
+## Security and limitations
+
+The frontend uses session-scoped bearer tokens and clears session state on expiry. Vite environment variables are public build-time configuration, not a place for secrets. Never commit admin credentials, tokens or identity documents. Use only authorised sandbox test data.
+
+KYC approval, account availability, supported transfer operations and notification delivery depend on the supplied API. CSV statements are supported; browser printing is not a provider-issued receipt. Final visual fidelity, accessibility and end-to-end financial flows require browser verification. The frontend does not implement the admin portal or payment processing.
+
+## Suggested smoke test
+
+Register and verify email, set a password, sign in, check KYC and salary setup, create a wallet and beneficiary, configure an eligible split rule, inspect transactions and export, refresh a protected route, then sign out. Test mobile and desktop widths and error/empty states. Use the authorised test environment for salary credits and never real funds.
