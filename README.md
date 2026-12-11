@@ -66,3 +66,10 @@ KYC approval, account availability, supported transfer operations and notificati
 ## Suggested smoke test
 
 Register and verify email, set a password, sign in, check KYC and salary setup, create a wallet and beneficiary, configure an eligible split rule, inspect transactions and export, refresh a protected route, then sign out. Test mobile and desktop widths and error/empty states. Use the authorised test environment for salary credits and never real funds.
+
+## Regression checks
+
+Run `node --test` for input parsing and API error handling. These checks run offline.
+For browser checks, build and preview with the sandbox URL configured. Check 320, 390, 768 and 1440 CSS pixels. On smaller screens the logo appears for five seconds before login. On desktop the landing page opens first. Visit /dashboard signed out and confirm a redirect to /login. Verify keyboard focus, form labels and horizontal overflow on login, signup and password recovery.
+
+If a page fails after a submission, reload and check transaction history before resubmitting. A network timeout alone cannot establish whether a transfer completed.

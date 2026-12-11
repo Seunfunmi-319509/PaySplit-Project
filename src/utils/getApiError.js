@@ -5,7 +5,7 @@ export default function getApiError(error) {
         return 'An unexpected application error occurred. Please try again.'
     }
 
-    if (error.code === 'ECONNABORTED') {
+    if (['ECONNABORTED', 'ETIMEDOUT'].includes(error.code)) {
         return 'The request timed out. Please try again.'
     }
 
@@ -13,15 +13,16 @@ export default function getApiError(error) {
         return 'Unable to reach the server. Please check your connection.'
     }
 
-    const message = error.response.data?.message
+    const { status, data } = error.response
+    if (status === 429) return 'Too many requests. Please wait before trying again.'
+    if (status >= 500) return 'The service is temporarily unavailable. Please check back shortly.'
 
-    if (Array.isArray(message)) {
-        return message.join('. ')
-    }
+    const message = data?.message ?? data?.detail
+    const messages = (Array.isArray(message) ? message : [message])
+        .map(item => typeof item === 'string' ? item : item?.msg)
+        .filter(item => typeof item === 'string' && item.trim())
 
-    if (typeof message === 'string') {
-        return message
-    }
+    if (messages.length) return messages.join('. ')
 
     return 'Something went wrong. Please try again.'
 }
