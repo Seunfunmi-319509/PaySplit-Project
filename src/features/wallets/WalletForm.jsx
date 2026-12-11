@@ -292,7 +292,7 @@ export default function WalletForm({
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Button
                         type="submit"
-                        variant={wallet ? 'primary' : 'secondary'}
+                        variant={wallet ? 'primary' : 'outline'}
                         isLoading={mutation.isPending && pendingAction === 'save'}
                         disabled={categoriesQuery.isPending || mutation.isPending}
                         onClick={() => { createRuleAfterSave.current = false; setPendingAction('save') }}
