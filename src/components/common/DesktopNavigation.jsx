@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import {
     Link,
     NavLink,
@@ -30,6 +30,7 @@ export default function DesktopNavigation() {
     const location = useLocation()
 
     const [profileOpen, setProfileOpen] = useState(false)
+    const accountButton = useRef(null)
 
     const summaryQuery = useQuery({
         queryKey: ['dashboard', 'summary'],
@@ -180,9 +181,9 @@ export default function DesktopNavigation() {
 
                     <button
                         type="button"
-                        aria-label="Account information"
                         aria-haspopup="dialog"
                         aria-expanded={profileOpen}
+                        ref={accountButton}
                         onClick={() => setProfileOpen(true)}
                         className="
                             flex items-center gap-2
@@ -191,6 +192,7 @@ export default function DesktopNavigation() {
                             rounded-xl
                         "
                     >
+                        <span className="sr-only">Account menu for </span>
                         {profileImage ? (
                             <img
                                 src={profileImage}
@@ -226,7 +228,11 @@ export default function DesktopNavigation() {
                 <AccountOverlay
                     profile={profile}
                     summary={summary}
-                    onClose={() => setProfileOpen(false)}
+                    onClose={() => {
+                        setProfileOpen(false)
+                        // Return focus to the trigger (WCAG 2.4.3).
+                        requestAnimationFrame(() => accountButton.current?.focus())
+                    }}
                 />
             )}
         </>

@@ -40,7 +40,7 @@ export default function Input({
             {error && (
                 <p
                     id={`${inputId}-error`}
-                    className="text-sm text-red-600"
+                    className="text-sm text-red-700"
                     role="alert"
                 >
                     {error}

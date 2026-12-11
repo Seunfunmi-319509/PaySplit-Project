@@ -137,7 +137,7 @@ export default function CreatePasswordPage() {
                 {passwordMutation.isError && (
                     <p
                         role="alert"
-                        className="text-sm text-red-600"
+                        className="text-sm text-red-700"
                     >
                         {getApiError(passwordMutation.error)}
                     </p>

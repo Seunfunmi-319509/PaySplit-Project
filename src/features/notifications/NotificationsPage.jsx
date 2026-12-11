@@ -264,10 +264,9 @@ export default function NotificationsPage() {
 
                                         {!read && (
 
-                                            <span
-                                                aria-label="Unread notification"
-                                                className="mt-2 size-2.5 shrink-0 rounded-full bg-primary"
-                                            />
+                                            <span className="mt-2 size-2.5 shrink-0 rounded-full bg-primary">
+                                                <span className="sr-only">Unread</span>
+                                            </span>
 
                                         )}
 

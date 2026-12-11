@@ -70,7 +70,7 @@ export default function WalletActivity() {
                                 setPage(1)
                             }}
                             placeholder="Search"
-                            className="w-28 bg-transparent text-sm outline-none"
+                            className="w-28 bg-transparent text-sm"
                         />
 
                     </label>
