@@ -401,7 +401,7 @@ export default function BeneficiaryForm({
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Button
                         type="submit"
-                        variant={beneficiary ? 'primary' : 'secondary'}
+                        variant={beneficiary ? 'primary' : 'outline'}
                         isLoading={saveMutation.isPending && pendingAction === 'save'}
                         disabled={
                             (!beneficiary && !accountVerified) ||
