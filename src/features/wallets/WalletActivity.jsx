@@ -1,0 +1,264 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+
+import {
+    Search,
+    ChevronLeft,
+    ChevronRight,
+} from 'lucide-react'
+
+import { getWalletActivity } from './walletService'
+import formatMoney from '../../utils/formatMoney'
+
+const filters = [
+    ['all', 'All'],
+    ['in', 'Money in'],
+    ['out', 'Money out'],
+]
+
+export default function WalletActivity() {
+    const [search, setSearch] = useState('')
+    const [direction, setDirection] = useState('all')
+    const [page, setPage] = useState(1)
+
+    const query = useQuery({
+        queryKey: [
+            'wallets',
+            'activity',
+            direction,
+            search,
+            page,
+        ],
+
+        queryFn: () =>
+            getWalletActivity({
+                page,
+                limit: 10,
+                direction,
+                search: search.trim() || undefined,
+            }),
+    })
+
+    const rows = Array.isArray(query.data)
+        ? query.data
+        : query.data?.data ?? []
+
+    const pagination = query.data?.pagination
+
+    return (
+        <section className="rounded-[24px] border border-navigation-border bg-[#f7f7f7] p-2">
+
+            <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+
+                <h2 className="text-base font-medium">
+                    All Wallet Activity
+                </h2>
+
+                <div className="flex flex-wrap items-center gap-3">
+
+                    <label className="flex items-center gap-2 rounded-xl border border-navigation-border px-3 py-2">
+
+                        <Search size={17} className="text-text-muted" />
+
+                        <input
+                            aria-label="Search wallet activity"
+                            value={search}
+                            onChange={event => {
+                                setSearch(event.target.value)
+                                setPage(1)
+                            }}
+                            placeholder="Search"
+                            className="w-28 bg-transparent text-sm outline-none"
+                        />
+
+                    </label>
+
+                    <div className="flex rounded-xl border border-navigation-border bg-[#eeeeee] p-1">
+
+                        {filters.map(([value, label]) => (
+
+                            <button
+                                key={value}
+                                type="button"
+                                aria-pressed={direction === value}
+                                onClick={() => {
+                                    setDirection(value)
+                                    setPage(1)
+                                }}
+                                className={`rounded-lg px-3 py-2 text-xs ${
+                                    direction === value
+                                        ? 'bg-white shadow-sm'
+                                        : ''
+                                }`}
+                            >
+                                {label}
+                            </button>
+
+                        ))}
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <div className="overflow-x-auto rounded-[20px] border border-navigation-border bg-white">
+
+                <table className="w-full min-w-[760px] text-left text-sm">
+
+                    <thead className="border-b border-gray-200 text-xs font-normal text-text-secondary">
+
+                        <tr>
+                            {[
+                                'Reference',
+                                'Destination',
+                                'Category',
+                                'Date',
+                                'Status',
+                                'Amount',
+                            ].map(label => (
+
+                                <th
+                                    key={label}
+                                    scope="col"
+                                    className="px-4 py-4 font-normal"
+                                >
+                                    {label}
+                                </th>
+
+                            ))}
+                        </tr>
+
+                    </thead>
+
+                    <tbody className="divide-y divide-gray-200">
+
+                        {query.isPending ? (
+
+                            <tr>
+                                <td colSpan={6} className="p-12 text-center">
+                                    Loading activity...
+                                </td>
+                            </tr>
+
+                        ) : query.isError ? (
+
+                            <tr>
+                                <td colSpan={6} className="p-12 text-center">
+
+                                    <button
+                                        type="button"
+                                        onClick={() => query.refetch()}
+                                        className="text-red-700"
+                                    >
+                                        Unable to load activity. Retry
+                                    </button>
+
+                                </td>
+                            </tr>
+
+                        ) : rows.length === 0 ? (
+
+                            <tr>
+                                <td colSpan={6} className="p-12 text-center">
+
+                                    <p className="font-medium">
+                                        No wallet activity yet
+                                    </p>
+
+                                    <p className="mt-2 text-sm text-text-secondary">
+                                        Your wallet transactions will appear here.
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                        ) : rows.map(row => (
+
+                            <tr key={row.id ?? row.reference}>
+
+                                <td className="px-4 py-4">
+                                    {row.reference ?? '—'}
+                                </td>
+
+                                <td className="px-4 py-4">
+                                    {row.walletName ??
+                                        row.destinationName ??
+                                        row.description ??
+                                        '—'}
+                                </td>
+
+                                <td className="px-4 py-4">
+                                    {row.category?.name ??
+                                        row.categoryName ??
+                                        '—'}
+                                </td>
+
+                                <td className="px-4 py-4 whitespace-nowrap">
+                                    {row.createdAt
+                                        ? new Date(row.createdAt)
+                                            .toLocaleDateString('en-GB')
+                                        : '—'}
+                                </td>
+
+                                <td className="px-4 py-4 capitalize">
+                                    {row.status ?? '—'}
+                                </td>
+
+                                <td className="px-4 py-4 font-medium">
+                                    {formatMoney(
+                                        row.signedAmount ?? row.amount
+                                    )}
+                                </td>
+
+                            </tr>
+
+                        ))}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <footer className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
+
+                <p className="text-xs text-text-muted">
+                    Showing {rows.length} of {
+                        pagination?.total ?? rows.length
+                    } activity entries
+                </p>
+
+                <div className="flex items-center gap-3">
+
+                    <button
+                        type="button"
+                        aria-label="Previous page"
+                        disabled={page <= 1}
+                        onClick={() => setPage(page - 1)}
+                        className="rounded-full bg-gray-200 p-2 disabled:opacity-30"
+                    >
+                        <ChevronLeft size={16} />
+                    </button>
+
+                    <span className="flex size-8 items-center justify-center rounded-full bg-black text-xs text-white">
+                        {page}
+                    </span>
+
+                    <button
+                        type="button"
+                        aria-label="Next page"
+                        disabled={page >= (pagination?.pages ?? 1)}
+                        onClick={() => setPage(page + 1)}
+                        className="rounded-full bg-gray-200 p-2 disabled:opacity-30"
+                    >
+                        <ChevronRight size={16} />
+                    </button>
+
+                </div>
+
+            </footer>
+
+        </section>
+    )
+}

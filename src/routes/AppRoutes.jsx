@@ -6,6 +6,7 @@ import {
 } from 'react-router-dom'
 
 import AuthLayout from '../layouts/AuthLayout'
+import DashboardLayout from '../layouts/DashboardLayout'
 
 import LoginPage from '../features/auth/LoginPage'
 import SignupPage from '../features/auth/SignupPage'
@@ -13,7 +14,12 @@ import VerifyEmailPage from '../features/auth/VerifyEmailPage'
 import CreatePasswordPage from '../features/auth/CreatePasswordPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
 
+import PlaceholderPage from '../components/common/PlaceholderPage'
 import ProtectedRoute from './ProtectedRoute'
+import SetupPage from '../features/dashboard/SetUpPage'
+import KycPage from '../features/kyc/KycPage'
+import SalaryPage from '../features/salary/SalaryPage'
+import DestinationsPage from '../features/destinations/DestinationsPage'
 
 export default function AppRoutes() {
     return (
@@ -26,15 +32,9 @@ export default function AppRoutes() {
 
             <Route element={<AuthLayout />}>
 
-                <Route
-                    path="/login"
-                    element={<LoginPage />}
-                />
+                <Route path="/login" element={<LoginPage />} />
 
-                <Route
-                    path="/signup"
-                    element={<SignupPage />}
-                />
+                <Route path="/signup" element={<SignupPage />} />
 
                 <Route
                     path="/verify-email"
@@ -56,7 +56,7 @@ export default function AppRoutes() {
 
                             <Link
                                 to="/login"
-                                className="text-primary underline"
+                                className="text-primary-dark underline"
                             >
                                 Back to Login
                             </Link>
@@ -68,10 +68,43 @@ export default function AppRoutes() {
 
             <Route element={<ProtectedRoute />}>
 
-                <Route
-                    path="/dashboard"
-                    element={<DashboardPage />}
-                />
+                <Route element={<DashboardLayout />}>
+
+                    <Route
+                        path="/dashboard"
+                        element={<DashboardPage />}
+                    />
+                    <Route path="/setup" element={<SetupPage />} />
+
+                   <Route path="/kyc" element={<KycPage />} />
+
+                    <Route path="/salary" element={<SalaryPage />} />
+
+                    <Route path="/wallets" element={<DestinationsPage />} />
+
+                    <Route path="/beneficiaries" element={<DestinationsPage />} />
+
+                    <Route
+                        path="/split-rules"
+                        element={<PlaceholderPage title="Split Rules" />}
+                    />
+
+                    <Route
+                        path="/transactions"
+                        element={<PlaceholderPage title="Transaction History" />}
+                    />
+
+                    <Route
+                        path="/settings"
+                        element={<PlaceholderPage title="Settings" />}
+                    />
+
+                    <Route
+                        path="/notifications"
+                        element={<PlaceholderPage title="Notifications" />}
+                    />
+
+                </Route>
 
             </Route>
 
@@ -85,7 +118,7 @@ export default function AppRoutes() {
 
                         <Link
                             to="/"
-                            className="text-primary underline"
+                            className="text-primary-dark underline"
                         >
                             Go Home
                         </Link>

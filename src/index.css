@@ -11,8 +11,15 @@
   --color-text-label: #344054;
   --color-text-secondary: #475467;
   --color-text-muted: #667085;
+  --color-charcoal: #171918;
+  --color-navigation-border: #e4e4e4;
+  --color-metric-blue: #eaf6ff;
+  --color-dashboard-muted: #555653;
+  --color-dashboard-green: #11b01e;
 
   --radius-control: 12px;
+  --font-display: "Arimo", sans-serif;
+
 }
 
 @layer base {
