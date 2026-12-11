@@ -1,7 +1,6 @@
 import {
     Routes,
     Route,
-    Navigate,
     Link,
 } from 'react-router-dom'
 
@@ -24,6 +23,7 @@ import SplitRulesPage from '../features/splits/SplitRulesPage'
 import TransactionsPage from '../features/transactions/TransactionsPage'
 import SettingsPage from '../features/settings/SettingsPage'
 import NotificationsPage from '../features/notifications/NotificationsPage'
+import EntryPage from '../features/auth/EntryPage'
 
 export default function AppRoutes() {
     return (
@@ -31,7 +31,7 @@ export default function AppRoutes() {
 
             <Route
                 path="/"
-                element={<Navigate to="/dashboard" replace />}
+                element={<EntryPage />}
             />
 
             {/* Authentication Routes */}

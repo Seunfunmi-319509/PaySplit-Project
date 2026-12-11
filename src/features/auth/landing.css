@@ -1,0 +1,194 @@
+.landing-page {
+    min-height: 100dvh;
+    width: 100%;
+    color: white;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 13% 115%,
+            rgba(51, 167, 245, 0.31),
+            transparent 60%
+        ),
+        radial-gradient(
+            ellipse at 67% 112%,
+            rgba(51, 167, 245, 0.23),
+            transparent 55%
+        ),
+        linear-gradient(
+            90deg,
+            #000000,
+            #121212
+        );
+}
+
+.landing-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 21px clamp(24px, 3.47vw, 50px);
+}
+
+.landing-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.landing-navigation {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 2.78vw, 40px);
+    font-size: 16px;
+    color: #faf9f6;
+    white-space: nowrap;
+}
+
+.landing-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+}
+
+.landing-login,
+.landing-signup {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 60px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.landing-signup {
+    background: #33a7f5;
+    color: #0f324a;
+    font-weight: 500;
+}
+
+.landing-hero {
+    position: relative;
+    min-height: max(650px, calc(100dvh - 102px));
+    overflow: hidden;
+}
+
+.landing-mockup {
+    position: absolute;
+    left: 5.5556%;
+    top: -10.7639vw;
+    width: 110.9028vw;
+    aspect-ratio: 1597 / 1197.75;
+    pointer-events: none;
+}
+
+.landing-mockup img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    object-fit: cover;
+}
+
+.landing-macbook {
+    left: 11.9166%;
+    top: 27.0664%;
+    width: 63.1999%;
+    height: 51.1778%;
+}
+
+.landing-preview {
+    left: 33.4497%;
+    top: 28.0444%;
+    width: 40.7667%;
+    height: 46.7778%;
+}
+
+.landing-platform {
+    left: 0;
+    top: 68.9111%;
+    width: 100%;
+    height: 31.0889%;
+}
+
+.landing-glow {
+    position: absolute;
+    top: 34.5vw;
+    left: 68%;
+    transform: translateX(-50%);
+    width: 50vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #121212cc;
+    filter: blur(97px);
+    pointer-events: none;
+}
+
+.landing-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 33px;
+    padding-top: clamp(100px, 11.8vw, 170px);
+    margin-left: 3.8889%;
+    width: 34.2361%;
+}
+
+.landing-copy h1 {
+    font-family: "Arimo", sans-serif;
+    font-size: clamp(42px, 4.8611vw, 70px);
+    font-weight: 400;
+    line-height: 0.93;
+    margin: 0;
+}
+
+.landing-stores {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.landing-store {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 58px;
+    padding: 10px 20px;
+    background: #121212;
+    border-radius: 20px;
+}
+
+.landing-store div {
+    display: flex;
+    flex-direction: column;
+}
+
+.landing-store small {
+    color: #b3b3b3;
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+.landing-store span {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.landing-page a:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}

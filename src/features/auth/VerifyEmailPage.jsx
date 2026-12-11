@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react'
+
 import {
     Link,
     useLocation,
     useNavigate,
     Navigate,
 } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+
+import { useForm, Controller } from 'react-hook-form'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
 
 import Button from '../../components/ui/Button'
-import Input from '../../components/ui/Input'
+import VerificationCodeInput from '../../components/ui/VerificationCodeInput'
 import getApiError from '../../utils/getApiError'
 
 import {
@@ -23,17 +25,20 @@ export default function VerifyEmailPage() {
     const location = useLocation()
     const email = location.state?.email
 
+    const initialSeconds =
+        location.state?.resendAvailableInSeconds ??
+        location.state?.resendAvailableinSeconds ??
+        60
+
     const [resendDeadline, setResendDeadline] = useState(
-        () => Date.now() +
-            (location.state?.resendAvailableInSeconds ?? 60) * 1000
+        () => Date.now() + initialSeconds * 1000
     )
 
-    const [secondsLeft, setSecondsLeft] = useState(
-        location.state?.resendAvailableInSeconds ?? 60
-    )
+    const [secondsLeft, setSecondsLeft] =
+        useState(initialSeconds)
 
     const {
-        register,
+        control,
         handleSubmit,
         reset,
         formState: { errors },
@@ -45,12 +50,14 @@ export default function VerifyEmailPage() {
 
     useEffect(() => {
         function updateCountdown() {
-            const remaining = Math.max(
-                0,
-                Math.ceil((resendDeadline - Date.now()) / 1000)
+            setSecondsLeft(
+                Math.max(
+                    0,
+                    Math.ceil(
+                        (resendDeadline - Date.now()) / 1000
+                    )
+                )
             )
-
-            setSecondsLeft(remaining)
         }
 
         updateCountdown()
@@ -61,19 +68,17 @@ export default function VerifyEmailPage() {
     }, [resendDeadline])
 
     const verifyMutation = useMutation({
-    mutationFn: verifyEmail,
+        mutationFn: verifyEmail,
 
-    onSuccess: response => {
-        if (!response.setupToken) {
-            return
-        }
+        onSuccess: response => {
+            if (!response.setupToken) return
 
-        navigate('/create-password', {
-            state: {
-                email,
-                setupToken: response.setupToken,
-            },
-            replace: true,
+            navigate('/create-password', {
+                state: {
+                    email,
+                    setupToken: response.setupToken,
+                },
+                replace: true,
             })
         },
     })
@@ -83,10 +88,14 @@ export default function VerifyEmailPage() {
 
         onSuccess: response => {
             const seconds =
-                response.resendAvailableInSeconds ?? 60
+                response.resendAvailableInSeconds ??
+                response.resendAvailableinSeconds ??
+                60
 
             setSecondsLeft(seconds)
-            setResendDeadline(Date.now() + seconds * 1000)
+            setResendDeadline(
+                Date.now() + seconds * 1000
+            )
 
             verifyMutation.reset()
             reset()
@@ -110,118 +119,122 @@ export default function VerifyEmailPage() {
         return <Navigate to="/signup" replace />
     }
 
+    const busy =
+        verifyMutation.isPending ||
+        resendMutation.isPending ||
+        verifyMutation.isSuccess
+
     return (
         <section className="flex flex-col gap-8">
-
             <Link
                 to="/signup"
-                className="self-start text-primary-dark"
                 aria-label="Back to signup"
+                className="self-start text-primary-dark lg:hidden"
             >
                 <ArrowLeft size={24} />
             </Link>
 
-            <header className="text-center space-y-2">
+            <header className="text-center space-y-1">
                 <h1 className="text-xl font-semibold">
-                    Verify your email
+                    Please check your email
                 </h1>
 
-                <p className="text-sm text-text-secondary">
-                    Enter the 6-digit verification code sent to
-                </p>
-
-                <p className="text-sm font-medium text-primary-dark break-all">
-                    {email}
+                <p className="text-sm text-text-secondary break-words">
+                    We've sent a code to {email}
                 </p>
             </header>
 
             <form
                 onSubmit={handleSubmit(onSubmit)}
-                className="flex flex-col gap-4"
+                className="flex flex-col gap-4 lg:pt-6"
                 noValidate
             >
-                <Input
-                    label="Verification Code"
-                    placeholder="Enter 6-digit code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    disabled={
-                        verifyMutation.isSuccess ||
-                        resendMutation.isPending
-                    }
-                    {...register('code', {
-                        required: 'Verification code is required',
+                <Controller
+                    name="code"
+                    control={control}
+                    rules={{
+                        required: 'Enter your verification code',
                         pattern: {
                             value: /^\d{6}$/,
-                            message: 'Enter a valid six-digit code',
+                            message: 'Enter all six digits',
                         },
-                    })}
-                    error={errors.code?.message}
+                    }}
+                    render={({ field }) => (
+                        <VerificationCodeInput
+                            value={field.value}
+                            onChange={field.onChange}
+                            disabled={busy}
+                            error={errors.code?.message}
+                        />
+                    )}
                 />
 
+                <div className="text-center text-sm text-text-secondary">
+                    Didn't get a code?{' '}
+
+                    <button
+                        type="button"
+                        onClick={handleResend}
+                        disabled={secondsLeft > 0 || busy}
+                        className="
+                            underline text-primary-dark
+                            disabled:text-text-muted
+                        "
+                    >
+                        {resendMutation.isPending
+                            ? 'Sending code...'
+                            : secondsLeft > 0
+                                ? `Resend in ${secondsLeft}s`
+                                : 'Click to resend'}
+                    </button>
+                </div>
+
                 {verifyMutation.isError && (
-                    <p role="alert" className="text-sm text-red-600">
+                    <p
+                        role="alert"
+                        className="text-sm text-red-700"
+                    >
                         {getApiError(verifyMutation.error)}
                     </p>
                 )}
 
-                {verifyMutation.isSuccess && 
+                {verifyMutation.isSuccess &&
                     !verifyMutation.data?.setupToken && (
-                    <p role="alert" className="text-sm text-red-600">
-                        Email verified, but the setup token is missing!
-                        please restart account setup
+                        <p
+                            role="alert"
+                            className="text-sm text-red-700"
+                        >
+                            The setup token is missing.
+                            Please restart account setup.
+                        </p>
+                    )}
+
+                {resendMutation.isError && (
+                    <p
+                        role="alert"
+                        className="text-sm text-red-700"
+                    >
+                        {getApiError(resendMutation.error)}
+                    </p>
+                )}
+
+                {resendMutation.isSuccess && (
+                    <p
+                        role="status"
+                        className="text-sm text-green-700"
+                    >
+                        A new verification code has been sent.
                     </p>
                 )}
 
                 <Button
                     type="submit"
                     isLoading={verifyMutation.isPending}
-                    disabled={
-                        verifyMutation.isSuccess ||
-                        resendMutation.isPending
-                    }
+                    disabled={busy}
                 >
-                    Verify Email
+                    Verify email
                 </Button>
             </form>
-
-            <div className="text-center space-y-2">
-                <p className="text-sm text-text-secondary">
-                    Didn't receive the code?
-                </p>
-
-                <button
-                    type="button"
-                    onClick={handleResend}
-                    disabled={
-                        secondsLeft > 0 ||
-                        resendMutation.isPending ||
-                        verifyMutation.isPending ||
-                        verifyMutation.isSuccess
-                    }
-                    className="text-sm font-medium text-primary-dark disabled:text-text-muted"
-                >
-                    {resendMutation.isPending
-                        ? 'Sending code...'
-                        : secondsLeft > 0
-                            ? `Resend code in ${secondsLeft}s`
-                            : 'Resend Code'}
-                </button>
-
-                {resendMutation.isError && (
-                    <p role="alert" className="text-sm text-red-600">
-                        {getApiError(resendMutation.error)}
-                    </p>
-                )}
-
-                {resendMutation.isSuccess && (
-                    <p role="status" className="text-sm text-green-700">
-                        A new verification code has been sent.
-                    </p>
-                )}
-            </div>
-
         </section>
     )
 }

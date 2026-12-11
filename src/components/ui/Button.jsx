@@ -31,7 +31,7 @@ export default function Button({
         >
             {isLoading ? (
                 <>
-                <span aria-hidden="true" className="h-5-w-5 rounded-full border-2 border-current border-t-transparent animate-spin"/>
+                <span aria-hidden="true" className="h-5 w-5 rounded-full border-2 border-current border-t-transparent animate-spin"/>
                 Please wait...
                 </>
             ) :children }

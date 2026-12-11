@@ -29,8 +29,10 @@ export default function SignupPage() {
             navigate('/verify-email', {
                 state: {
                     email: response.email || variables.email,
-                    resendAvailableinSeconds:
-                        response.resendAvailableinSeconds ?? 60,
+                    resendAvailableInSeconds:
+                        response.resendAvailableInSeconds ??
+                        response.resendAvailableinSeconds ??
+                        60,
                 },
             })
         },
@@ -47,23 +49,18 @@ export default function SignupPage() {
     return (
         <section className="flex flex-col gap-8">
 
-            <p className="text-sm text-right text-primary-dark">
+            <p className="auth-switch-mobile">
                 Already have an account?{' '}
-                <Link
-                    to="/login"
-                    className="font-medium underline"
-                >
-                    Log In
-                </Link>
+                <Link to="/login">Log In</Link>
             </p>
 
             <header className="text-center space-y-1">
                 <h1 className="text-xl font-semibold">
-                    Create Account
+                    Create an account
                 </h1>
 
                 <p className="text-sm text-text-secondary">
-                    Enter your details, to create your account
+                    Enter your details to create your account
                 </p>
             </header>
 
@@ -72,36 +69,38 @@ export default function SignupPage() {
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
             >
-                <Input
-                    label="First Name"
-                    placeholder="e.g John"
-                    autoComplete="given-name"
-                    {...register('firstName', {
-                        required: 'First name is required',
-                        validate: value =>
-                            value.trim().length > 0 ||
-                            'First name is required',
-                    })}
-                    error={errors.firstName?.message}
-                />
+                <div className="auth-name-fields">
+                    <Input
+                        label="First Name"
+                        placeholder="Enter first name"
+                        autoComplete="given-name"
+                        {...register('firstName', {
+                            required: 'First name is required',
+                            validate: value =>
+                                value.trim().length > 0 ||
+                                'First name is required',
+                        })}
+                        error={errors.firstName?.message}
+                    />
 
-                <Input
-                    label="Last Name"
-                    placeholder="e.g John"
-                    autoComplete="family-name"
-                    {...register('lastName', {
-                        required: 'Last name is required',
-                        validate: value =>
-                            value.trim().length > 0 ||
-                            'Last name is required',
-                    })}
-                    error={errors.lastName?.message}
-                />
+                    <Input
+                        label="Last Name"
+                        placeholder="Enter last name"
+                        autoComplete="family-name"
+                        {...register('lastName', {
+                            required: 'Last name is required',
+                            validate: value =>
+                                value.trim().length > 0 ||
+                                'Last name is required',
+                        })}
+                        error={errors.lastName?.message}
+                    />
+                </div>
 
                 <Input
                     label="Email Address"
                     type="email"
-                    placeholder="e.g John@gmail.com"
+                    placeholder="Enter your email"
                     autoComplete="email"
                     {...register('email', {
                         required: 'Email address is required',
@@ -116,18 +115,31 @@ export default function SignupPage() {
                 {signupMutation.isError && (
                     <p
                         role="alert"
-                        className="text-sm text-red-600 bg-red-50 p-3 rounded-control"
+                        className="text-sm text-red-700 bg-red-50 p-3 rounded-xl"
                     >
                         {getApiError(signupMutation.error)}
                     </p>
                 )}
 
-                <Button
-                    type="submit"
-                    isLoading={signupMutation.isPending}
-                >
-                    Sign Up
-                </Button>
+                <div className="auth-submit-area space-y-3">
+                    <Button
+                        type="submit"
+                        isLoading={signupMutation.isPending}
+                    >
+                        <span className="lg:hidden">
+                            Sign Up
+                        </span>
+
+                        <span className="hidden lg:inline">
+                            Confirm
+                        </span>
+                    </Button>
+
+                    <p className="auth-switch-desktop">
+                        Already have an account?{' '}
+                        <Link to="/login">Sign in</Link>
+                    </p>
+                </div>
             </form>
         </section>
     )
